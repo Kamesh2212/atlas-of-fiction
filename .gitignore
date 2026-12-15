@@ -1,0 +1,9 @@
+# Source dataset (contains plot summaries; get it yourself, see data/README.md)
+data/*
+!data/README.md
+
+# Generated files
+pipeline/cache/
+build/
+__pycache__/
+*.pyc

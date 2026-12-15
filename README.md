@@ -1,22 +1,46 @@
-# Maps of Fiction · 8,000+ novels
+# Atlas of Fiction · 8,000+ novels
 
 An interactive 3D map of 8,243 novels, built for a dissertation on mapping fiction as a knowledge domain.
+This repo holds both the pipeline that builds the map and the website that shows it.
 
-**Live demo:** https://kamesh2212.github.io/maps-of-fiction2/
+**Live map:** https://kamesh2212.github.io/atlas-of-fiction/
 (A smaller, hand-curated 107-book version: https://kamesh2212.github.io/maps-of-fiction/)
 
-## How to use
+## Using the map
 - Drag to turn, right-drag to move, scroll to zoom.
 - Hover a point for its title; click to fly to it and see genres and the 5 most similar books.
 - Search by title or author; click the legend to hide a community.
 - **Find link** shows the shortest chain of similar books between any two titles.
+
+## Repository layout
+```
+docs/          the website, served by GitHub Pages
+  index.html   three.js viewer
+  data.json    the map: books, communities, edges, 3D positions
+pipeline/      Python code that builds docs/data.json
+  build_big.py step 1: similarity, graph, Leiden communities -> build/data.json
+  relayout.py  step 2: community-first 3D layout -> docs/data.json
+  taxonomy.py  genre hierarchy and text helpers from the original Maps_of_Fiction pipeline
+data/          the source dataset goes here (not committed, see data/README.md)
+```
+
+## Rebuilding the map
+```
+pip install -r requirements.txt
+python pipeline/build_big.py
+python pipeline/relayout.py
+```
+Put `fiction_only_books.csv` in `data/` first. The first run encodes all summaries (about 5 minutes on a CPU)
+and caches the embeddings in `pipeline/cache/`; later runs reuse them.
+The 3D layout is random, so each rebuild gives a new arrangement; the communities and statistics stay the same.
+After a rebuild, bump `DATA_VERSION` in `docs/index.html` so visitors don't get a cached old `data.json`.
 
 ## How the map is built
 1. Plot summaries are embedded with Sentence-BERT (`all-MiniLM-L6-v2`).
 2. Similarity = adaptive blend of embedding cosine, IDF-weighted genre-tag cosine, narrative-motif and publication-era overlap, plus a small same-author bonus.
 3. The graph keeps mutual 10-nearest-neighbour edges plus each book's best neighbour (20,299 edges, no isolated books).
 4. Communities come from Leiden (modularity 0.84, 67 communities; stability ARI 0.68 over 5 seeds).
-5. The 3D layout is a DrL (OpenOrd-style) force layout, rendered with three.js.
+5. Each community is laid out inside its own sphere, and the spheres are packed by a force layout; rendered with three.js.
 
 Only titles, authors, years, genre tags, community labels and similarity scores are published; plot summaries are not.
 
