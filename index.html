@@ -63,11 +63,7 @@ document.getElementById('loadsub').textContent = 'building the sky';
 const {tags, clusters, edges, stats} = D;
 const N = D.nodes.length;
 const T = D.nodes.map(r => ({title: r[0], author: r[1], year: r[2], tg: r[3], cl: r[4], deg: r[5], br: r[6], bt: r[7], p: r[8], sim: r[9]}));
-// spread the dense core (radial power transform), then push each community outward from the centre
-{ const Rm = 520; T.forEach(n => { const r = Math.hypot(...n.p) || 1, k = Math.pow(Math.min(r, Rm * 1.4) / Rm, .55) * Rm / r; n.p = n.p.map(v => v * k); });
-  const cs = clusters.map(() => [0, 0, 0, 0]); T.forEach(n => { const c = cs[n.cl]; c[0] += n.p[0]; c[1] += n.p[1]; c[2] += n.p[2]; c[3]++; });
-  T.forEach(n => { const c = cs[n.cl], m = [c[0] / c[3], c[1] / c[3], c[2] / c[3]]; n.p = [0, 1, 2].map(k => m[k] * 2.3 + (n.p[k] - m[k]) * .5); });
-  clusters.forEach((c, i) => { const q = cs[i]; c.c = q[3] ? [q[0] / q[3] * 2.3, q[1] / q[3] * 2.3, q[2] / q[3] * 2.3] : c.c; }); }
+const EXT = Math.max(...T.map(n => Math.hypot(...n.p)));
 const low = T.map(n => (n.title + ' ' + n.author).toLowerCase());
 document.getElementById('sub').textContent = `${N.toLocaleString()} novels · ${stats.clusters} communities · modularity ${stats.modularity} · stability ${stats.ari}`;
 const adj = Array.from({length: N}, () => []), inc = Array.from({length: N}, () => []);
@@ -78,9 +74,9 @@ const renderer = new THREE.WebGLRenderer({antialias: true}); renderer.setPixelRa
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#04060f');
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 1, 8000);
-const HOME = new THREE.Vector3(0, 300, 1700); camera.position.copy(HOME);
+const HOME = new THREE.Vector3(0, EXT * .25, EXT * 1.55); camera.position.copy(HOME);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = .08; controls.autoRotate = true; controls.autoRotateSpeed = .35; controls.maxDistance = 4200; controls.minDistance = 8;
+controls.enableDamping = true; controls.dampingFactor = .08; controls.autoRotate = true; controls.autoRotateSpeed = .35; controls.maxDistance = EXT * 6; controls.minDistance = 8;
 controls.addEventListener('start', () => controls.autoRotate = false);
 
 // stars
@@ -98,7 +94,7 @@ ng.setAttribute('size', new THREE.BufferAttribute(size, 1)); ng.setAttribute('al
 const nm = new THREE.ShaderMaterial({
   uniforms: {scale: {value: innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(27.5)))}},
   vertexShader: `attribute float size; attribute float alpha; attribute vec3 color; varying vec3 vC; varying float vA; uniform float scale;
-    void main(){ vC=color; vA=alpha; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=clamp(size*1.5*scale/-mv.z, 1.6, 120.); gl_Position=projectionMatrix*mv; }`,
+    void main(){ vC=color; vA=alpha; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=clamp(size*1.15*scale/-mv.z, 1.6, 120.); gl_Position=projectionMatrix*mv; }`,
   fragmentShader: `varying vec3 vC; varying float vA;
     void main(){ vec2 d=gl_PointCoord-.5; float r=length(d)*2.; if(r>1.) discard; float core=smoothstep(.26,0.,r); float halo=pow(1.-r,2.6);
       vec3 c=vC*halo*.7+vec3(1.)*core*.5; gl_FragColor=vec4(c*vA, (halo*.5+core*.6)*vA); }`,
@@ -111,7 +107,7 @@ edges.forEach((e, k) => {
   const a = T[e[0]], b = T[e[1]]; epos.set(a.p, k * 6); epos.set(b.p, k * 6 + 3);
   const same = a.cl === b.cl, w = .5 + e[2] / 120;
   if (same) { tc.set(cHex(a.cl)); ebase.set([tc.r * .5 * w, tc.g * .5 * w, tc.b * .5 * w, tc.r * .5 * w, tc.g * .5 * w, tc.b * .5 * w], k * 6); }
-  else ebase.set([.1, .13, .2, .1, .13, .2], k * 6);
+  else ebase.set([.045, .06, .09, .045, .06, .09], k * 6);
 });
 ecol.set(ebase);
 const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(epos, 3)); eg.setAttribute('color', new THREE.BufferAttribute(ecol, 3));
