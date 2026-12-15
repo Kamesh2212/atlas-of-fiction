@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Maps of Fiction · 8,000+ novels in 3D</title>
+<title>Atlas of Fiction · 8,000+ novels in 3D</title>
 <meta name="description" content="Interactive 3D map of thousands of novels: plot-summary embeddings + genre taxonomy, kNN graph, Leiden communities.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#04060f;color:#dfe6f5;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
@@ -36,7 +36,7 @@ button{background:rgba(120,160,255,.16);border:1px solid rgba(160,185,255,.3);co
 @media(max-width:700px){#panel{width:calc(100% - 44px)}#card{width:calc(100% - 44px);top:auto;bottom:10px;max-height:45%}#legend,#hint,#reset{display:none}}
 </style></head><body>
 <div id="load">Untangling the shelves…<small id="loadsub">loading data</small></div>
-<h1>Map of Fiction<small id="sub"></small></h1>
+<h1>Atlas of Fiction<small id="sub"></small></h1>
 <div id="panel" class="glass">
   <div class="sg"><input id="q" placeholder="Search a title or author" autocomplete="off"><div class="sug" id="qs"></div></div>
   <div class="sg"><input id="a" placeholder="Link: from…" autocomplete="off"><div class="sug" id="as"></div></div>
