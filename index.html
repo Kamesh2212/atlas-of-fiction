@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maps of Fiction · 8,000+ novels in 3D</title>
+<meta name="description" content="Interactive 3D map of thousands of novels: plot-summary embeddings + genre taxonomy, kNN graph, Leiden communities.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#04060f;color:#dfe6f5;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+canvas{display:block}
+h1{position:fixed;left:22px;top:14px;margin:0;font:600 26px Georgia,'Times New Roman',serif;letter-spacing:.04em;text-shadow:0 0 18px #000;pointer-events:none}
+h1 small{display:block;font:12px system-ui;opacity:.6;letter-spacing:.02em;margin-top:2px}
+.glass{background:rgba(14,20,40,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(160,185,255,.18);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#panel{position:fixed;left:22px;top:78px;width:300px;padding:10px}
+.sg{position:relative}
+#panel input{width:100%;margin:0 0 8px;padding:9px 11px;background:rgba(5,8,20,.7);border:1px solid rgba(160,185,255,.22);border-radius:8px;color:#fff;font:inherit;outline:none}
+#panel input:focus{border-color:#7fb1ff}
+.sug{position:absolute;left:0;right:0;top:40px;z-index:5;background:rgba(10,14,30,.96);border:1px solid rgba(160,185,255,.25);border-radius:8px;display:none;max-height:260px;overflow:auto}
+.sug div{padding:6px 10px;cursor:pointer;font-size:13px}.sug div:hover,.sug div.on{background:rgba(120,160,255,.22)}.sug i{opacity:.55;font-style:normal;margin-left:6px;font-size:12px}
+button{background:rgba(120,160,255,.16);border:1px solid rgba(160,185,255,.3);color:#dfe6f5;border-radius:8px;padding:7px 11px;cursor:pointer;font:inherit}button:hover{background:rgba(120,160,255,.3)}
+#pathmsg{font-size:12.5px;opacity:.88;margin-top:6px;max-height:140px;overflow:auto}
+#card{position:fixed;right:22px;top:78px;width:340px;max-height:calc(100% - 120px);overflow:auto;padding:16px;display:none}
+#card h2{margin:0 0 2px;font:600 20px Georgia,serif;padding-right:18px}#card .by{opacity:.75;margin-bottom:10px}
+#card .tag{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:99px;font-size:12px;background:rgba(255,255,255,.08)}
+#card h3{margin:14px 0 6px;font:600 12px system-ui;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+#card .nb{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;margin:2px 0;border-radius:7px;cursor:pointer;background:rgba(255,255,255,.04)}
+#card .nb:hover{background:rgba(255,255,255,.12)}#card .nb i{opacity:.55;font-style:normal;white-space:nowrap}
+#x{position:absolute;right:12px;top:8px;cursor:pointer;opacity:.6;font-size:18px}
+#legend{position:fixed;left:22px;bottom:22px;padding:10px 12px;max-width:360px}
+#legend div{display:flex;align-items:center;gap:8px;padding:2px 4px;border-radius:6px;cursor:pointer;font-size:12.5px}
+#legend div:hover{background:rgba(255,255,255,.08)}#legend div.off{opacity:.3}
+#legend b{width:11px;height:11px;border-radius:50%;box-shadow:0 0 8px currentColor;flex:none}
+#hint{position:fixed;right:22px;bottom:14px;font-size:12px;opacity:.55;text-align:right;pointer-events:none}
+#reset{position:fixed;right:22px;bottom:44px}
+#tip{position:fixed;pointer-events:none;display:none;padding:4px 9px;background:rgba(10,14,30,.9);border-radius:6px;border:1px solid #fff4;font-size:12.5px;z-index:8;max-width:300px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#04060f;z-index:9;font:italic 18px Georgia,serif;transition:opacity .8s}
+#load small{font:12px system-ui;opacity:.5}
+@media(max-width:700px){#panel{width:calc(100% - 44px)}#card{width:calc(100% - 44px);top:auto;bottom:10px;max-height:45%}#legend,#hint,#reset{display:none}}
+</style></head><body>
+<div id="load">Untangling the shelves…<small id="loadsub">loading data</small></div>
+<h1>Map of Fiction<small id="sub"></small></h1>
+<div id="panel" class="glass">
+  <div class="sg"><input id="q" placeholder="Search a title or author" autocomplete="off"><div class="sug" id="qs"></div></div>
+  <div class="sg"><input id="a" placeholder="Link: from…" autocomplete="off"><div class="sug" id="as"></div></div>
+  <div class="sg"><input id="b" placeholder="to…" autocomplete="off"><div class="sug" id="bs"></div></div>
+  <div style="display:flex;gap:6px"><button id="find">Find link</button><button id="clr">Clear</button></div>
+  <div id="pathmsg"></div>
+</div>
+<div id="card" class="glass"><span id="x">×</span><div id="cardbody"></div></div>
+<div id="legend" class="glass"></div>
+<button id="reset">Reset view</button>
+<div id="tip"></div>
+<div id="hint">Drag: turn · Right-drag: move · Scroll: zoom · Click a book to fly to it</div>
+
+<script src="https://unpkg.com/three@0.147.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://unpkg.com/three-spritetext@1.8.2/dist/three-spritetext.min.js"></script>
+<script>
+(async () => {
+const PAL = ["#4db3ff","#ff8a3d","#2ee6a6","#ff7ac6","#ffc83d","#8fd8ff","#b57cff","#d6a46a","#a9b3c4","#ff5c70","#9be564","#f5e960"];
+const cHex = c => c < PAL.length ? PAL[c] : '#' + new THREE.Color().setHSL((c * .618) % 1, .62, .62).getHexString();
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D = await (await fetch('data.json')).json();
+document.getElementById('loadsub').textContent = 'building the sky';
+const {tags, clusters, edges, stats} = D;
+const N = D.nodes.length;
+const T = D.nodes.map(r => ({title: r[0], author: r[1], year: r[2], tg: r[3], cl: r[4], deg: r[5], br: r[6], bt: r[7], p: r[8], sim: r[9]}));
+// spread the dense core (radial power transform), then push each community outward from the centre
+{ const Rm = 520; T.forEach(n => { const r = Math.hypot(...n.p) || 1, k = Math.pow(Math.min(r, Rm * 1.4) / Rm, .55) * Rm / r; n.p = n.p.map(v => v * k); });
+  const cs = clusters.map(() => [0, 0, 0, 0]); T.forEach(n => { const c = cs[n.cl]; c[0] += n.p[0]; c[1] += n.p[1]; c[2] += n.p[2]; c[3]++; });
+  T.forEach(n => { const c = cs[n.cl], m = [c[0] / c[3], c[1] / c[3], c[2] / c[3]]; n.p = [0, 1, 2].map(k => m[k] * 2.3 + (n.p[k] - m[k]) * .5); });
+  clusters.forEach((c, i) => { const q = cs[i]; c.c = q[3] ? [q[0] / q[3] * 2.3, q[1] / q[3] * 2.3, q[2] / q[3] * 2.3] : c.c; }); }
+const low = T.map(n => (n.title + ' ' + n.author).toLowerCase());
+document.getElementById('sub').textContent = `${N.toLocaleString()} novels · ${stats.clusters} communities · modularity ${stats.modularity} · stability ${stats.ari}`;
+const adj = Array.from({length: N}, () => []), inc = Array.from({length: N}, () => []);
+edges.forEach((e, k) => { adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); inc[e[0]].push(k); inc[e[1]].push(k); });
+
+// ---------- three.js scene ----------
+const renderer = new THREE.WebGLRenderer({antialias: true}); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#04060f');
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 1, 8000);
+const HOME = new THREE.Vector3(0, 300, 1700); camera.position.copy(HOME);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.autoRotate = true; controls.autoRotateSpeed = .35; controls.maxDistance = 4200; controls.minDistance = 8;
+controls.addEventListener('start', () => controls.autoRotate = false);
+
+// stars
+{ const n = 2500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const r = 2500 + Math.random() * 1500, th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1); p[3*i] = r*Math.sin(ph)*Math.cos(th); p[3*i+1] = r*Math.sin(ph)*Math.sin(th); p[3*i+2] = r*Math.cos(ph); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({size: 3, color: '#8ea6d8', transparent: true, opacity: .5, depthWrite: false, sizeAttenuation: false}))); }
+
+// nodes
+const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N), alpha = new Float32Array(N).fill(1);
+const tc = new THREE.Color();
+T.forEach((n, i) => { pos.set(n.p, i * 3); tc.set(cHex(n.cl)); col.set([tc.r, tc.g, tc.b], i * 3); size[i] = 2.2 + Math.sqrt(n.deg) * .8; });
+const ng = new THREE.BufferGeometry();
+ng.setAttribute('position', new THREE.BufferAttribute(pos, 3)); ng.setAttribute('color', new THREE.BufferAttribute(col, 3));
+ng.setAttribute('size', new THREE.BufferAttribute(size, 1)); ng.setAttribute('alpha', new THREE.BufferAttribute(alpha, 1));
+const nm = new THREE.ShaderMaterial({
+  uniforms: {scale: {value: innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(27.5)))}},
+  vertexShader: `attribute float size; attribute float alpha; attribute vec3 color; varying vec3 vC; varying float vA; uniform float scale;
+    void main(){ vC=color; vA=alpha; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=clamp(size*1.5*scale/-mv.z, 1.6, 120.); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `varying vec3 vC; varying float vA;
+    void main(){ vec2 d=gl_PointCoord-.5; float r=length(d)*2.; if(r>1.) discard; float core=smoothstep(.26,0.,r); float halo=pow(1.-r,2.6);
+      vec3 c=vC*halo*.7+vec3(1.)*core*.5; gl_FragColor=vec4(c*vA, (halo*.5+core*.6)*vA); }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false});
+scene.add(new THREE.Points(ng, nm));
+
+// edges
+const E = edges.length, epos = new Float32Array(E * 6), ecol = new Float32Array(E * 6), ebase = new Float32Array(E * 6);
+edges.forEach((e, k) => {
+  const a = T[e[0]], b = T[e[1]]; epos.set(a.p, k * 6); epos.set(b.p, k * 6 + 3);
+  const same = a.cl === b.cl, w = .5 + e[2] / 120;
+  if (same) { tc.set(cHex(a.cl)); ebase.set([tc.r * .5 * w, tc.g * .5 * w, tc.b * .5 * w, tc.r * .5 * w, tc.g * .5 * w, tc.b * .5 * w], k * 6); }
+  else ebase.set([.1, .13, .2, .1, .13, .2], k * 6);
+});
+ecol.set(ebase);
+const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(epos, 3)); eg.setAttribute('color', new THREE.BufferAttribute(ecol, 3));
+const lines = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false}));
+scene.add(lines);
+
+// captions (big communities) and hub labels
+const caps = [];
+clusters.filter(c => c.size >= 60).slice(0, 24).forEach(c => {
+  const t = new SpriteText(c.name.toUpperCase(), 7 + Math.sqrt(c.size) * .4, cHex(c.id)); t.fontFace = 'Georgia, serif'; t.fontWeight = '600';
+  t.material.depthWrite = false; t.material.transparent = true; t.position.set(c.c[0], c.c[1] + 30 + Math.sqrt(c.size) * .6, c.c[2]); t.__c = c.id; scene.add(t); caps.push(t);
+});
+const hubIdx = [...T.keys()].sort((a, b) => T[b].deg + T[b].bt * 50 - T[a].deg - T[a].bt * 50).slice(0, 90);
+const hubs = hubIdx.map(i => { const t = new SpriteText(T[i].title.length > 28 ? T[i].title.slice(0, 27) + '…' : T[i].title, 3.6, '#e9eefc'); t.material.depthWrite = false; t.material.transparent = true; t.position.set(...T[i].p); t.position.y -= 7; t.__i = i; scene.add(t); return t; });
+
+// ---------- state / styling ----------
+let sel = -1, hlSet = null, hlEdges = null, pathSet = null, hidden = new Set(), pathMesh = null, pathLabels = [];
+function style() {
+  for (let i = 0; i < N; i++) { const n = T[i]; let a = 1; if (hidden.has(n.cl)) a = 0; else if (pathSet) a = pathSet.has(i) ? 1.6 : .1; else if (hlSet) a = hlSet.has(i) ? 1.5 : .09; alpha[i] = a; }
+  ng.attributes.alpha.needsUpdate = true;
+  for (let k = 0; k < E; k++) {
+    const e = edges[k]; let f = 1, white = false;
+    if (hidden.has(T[e[0]].cl) || hidden.has(T[e[1]].cl)) f = 0;
+    else if (pathSet) f = .04; else if (hlEdges) { if (hlEdges.has(k)) white = true; else f = .03; }
+    for (let v = 0; v < 6; v++) ecol[k * 6 + v] = white ? .9 : ebase[k * 6 + v] * f;
+  }
+  eg.attributes.color.needsUpdate = true;
+  caps.forEach(c => c.material.opacity = hidden.has(c.__c) ? 0 : .95);
+}
+function setSel(i) {
+  sel = i; if (i < 0) { hlSet = null; hlEdges = null; } else { hlSet = new Set([i, ...adj[i]]); hlEdges = new Set(inc[i]); } style();
+}
+
+// ---------- camera tween ----------
+let tw = null;
+function flyTo(target, dist, dir) {
+  controls.autoRotate = false;
+  const d = dir || camera.position.clone().sub(controls.target).normalize();
+  tw = {t0: performance.now(), dur: 1200, p0: camera.position.clone(), t0v: controls.target.clone(), p1: target.clone().add(d.multiplyScalar(dist)), t1: target.clone()};
+}
+function focus(i) { const n = T[i]; setSel(i); clearPath(true); showCard(i); flyTo(new THREE.Vector3(...n.p), 70); }
+
+// ---------- card ----------
+function showCard(i) {
+  const n = T[i], c = clusters[n.cl];
+  document.getElementById('cardbody').innerHTML =
+    `<h2>${esc(n.title)}</h2><div class="by">${esc(n.author) || 'unknown author'}${n.year ? ' · ' + n.year : ''}</div>` +
+    `<span class="tag" style="color:${cHex(n.cl)};box-shadow:inset 0 0 0 1px ${cHex(n.cl)}66">${esc(c.name)} · ${c.size}</span>` +
+    n.tg.map(t => `<span class="tag">${esc(tags[t])}</span>`).join('') +
+    `<h3>Position on the map</h3><div style="opacity:.85">${n.deg} close neighbours · bridge score ${n.br.toFixed(2)}${n.br > .6 ? ' (connects several communities)' : ''}</div>` +
+    `<h3>Most similar</h3>` + n.sim.map(s => `<div class="nb" data-i="${s[0]}"><span>${esc(T[s[0]].title)} <span style="opacity:.5">${esc(T[s[0]].author)}</span></span><i>${s[1]}%</i></div>`).join('');
+  document.getElementById('card').style.display = 'block';
+  document.querySelectorAll('#card .nb').forEach(e => e.onclick = () => focus(+e.dataset.i));
+}
+document.getElementById('x').onclick = () => { document.getElementById('card').style.display = 'none'; setSel(-1); };
+
+// ---------- legend ----------
+const lg = document.getElementById('legend');
+lg.innerHTML = clusters.slice(0, 12).map(c => `<div data-c="${c.id}"><b style="background:${cHex(c.id)};color:${cHex(c.id)}"></b>${esc(c.name)} <span style="opacity:.5">· ${c.size}</span></div>`).join('');
+lg.querySelectorAll('div').forEach(e => e.onclick = () => { const c = +e.dataset.c; hidden.has(c) ? hidden.delete(c) : hidden.add(c); e.classList.toggle('off'); style(); });
+
+// ---------- search / suggest ----------
+function suggest(input, box, onPick) {
+  let items = [], cur = -1;
+  const render = () => { box.innerHTML = items.map((i, k) => `<div class="${k === cur ? 'on' : ''}" data-i="${i}">${esc(T[i].title)}<i>${esc(T[i].author)}${T[i].year ? ' · ' + T[i].year : ''}</i></div>`).join(''); box.style.display = items.length ? 'block' : 'none';
+    box.querySelectorAll('div').forEach(d => d.onmousedown = ev => { ev.preventDefault(); pick(+d.dataset.i); }); };
+  const pick = i => { input.value = T[i].title; input.dataset.id = i; box.style.display = 'none'; onPick && onPick(i); };
+  input.addEventListener('input', () => { input.dataset.id = ''; const q = input.value.trim().toLowerCase(); if (q.length < 2) { items = []; render(); return; }
+    const sc = []; for (let i = 0; i < N; i++) { const p = low[i].indexOf(q); if (p >= 0) sc.push([p === 0 ? 0 : (low[i].startsWith(q) ? 0 : 1) + p / 1000, -T[i].deg, i]); }
+    sc.sort((a, b) => a[0] - b[0] || a[1] - b[1]); items = sc.slice(0, 8).map(s => s[2]); cur = -1; render(); });
+  input.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { cur = Math.min(items.length - 1, cur + 1); render(); e.preventDefault(); } else if (e.key === 'ArrowUp') { cur = Math.max(0, cur - 1); render(); e.preventDefault(); } else if (e.key === 'Enter' && items.length) pick(items[Math.max(0, cur)]); else if (e.key === 'Escape') box.style.display = 'none'; });
+  input.addEventListener('blur', () => setTimeout(() => box.style.display = 'none', 120));
+}
+suggest(document.getElementById('q'), document.getElementById('qs'), i => focus(i));
+suggest(document.getElementById('a'), document.getElementById('as'));
+suggest(document.getElementById('b'), document.getElementById('bs'));
+
+// ---------- path finding ----------
+function clearPath(keepMsg) {
+  pathSet = null; if (pathMesh) { scene.remove(pathMesh); pathMesh.geometry.dispose(); pathMesh = null; } pathLabels.forEach(l => scene.remove(l)); pathLabels = [];
+  if (!keepMsg) document.getElementById('pathmsg').textContent = ''; style();
+}
+document.getElementById('clr').onclick = () => { clearPath(); setSel(-1); ['q', 'a', 'b'].forEach(i => { const e = document.getElementById(i); e.value = ''; e.dataset.id = ''; }); document.getElementById('card').style.display = 'none'; };
+document.getElementById('find').onclick = () => {
+  const A = +document.getElementById('a').dataset.id, B = +document.getElementById('b').dataset.id, msg = document.getElementById('pathmsg');
+  if (document.getElementById('a').dataset.id === '' || document.getElementById('b').dataset.id === '' || isNaN(A) || isNaN(B)) { msg.textContent = 'Pick two books from the suggestions.'; return; }
+  const prev = new Int32Array(N).fill(-2); prev[A] = -1; const q = [A];
+  for (let h = 0; h < q.length && prev[B] === -2; h++) for (const v of adj[q[h]]) if (prev[v] === -2) { prev[v] = q[h]; q.push(v); }
+  if (prev[B] === -2) { msg.textContent = 'No chain of similar books connects these two.'; return; }
+  const path = []; for (let u = B; u !== -1; u = prev[u]) path.unshift(u);
+  clearPath(); setSel(-1); pathSet = new Set(path);
+  const pts = path.map(i => new THREE.Vector3(...T[i].p)); const cp = new THREE.CurvePath(); for (let k = 0; k < pts.length - 1; k++) cp.add(new THREE.LineCurve3(pts[k], pts[k + 1]));
+  pathMesh = new THREE.Mesh(new THREE.TubeGeometry(cp, Math.max(8, path.length * 10), 1.1, 6, false), new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false})); scene.add(pathMesh);
+  path.forEach(i => { const t = new SpriteText(T[i].title.length > 30 ? T[i].title.slice(0, 29) + '…' : T[i].title, 4.4, '#ffffff'); t.material.depthWrite = false; t.position.set(...T[i].p); t.position.y -= 8; scene.add(t); pathLabels.push(t); });
+  style();
+  msg.innerHTML = `<b>${path.length - 1} step${path.length > 2 ? 's' : ''}</b><br>` + path.map(i => esc(T[i].title)).join(' → ');
+  const c = pts.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length), ext = Math.max(...pts.map(p => p.distanceTo(c)));
+  flyTo(c, ext * 2.3 + 90, c.clone().normalize().add(new THREE.Vector3(0, .25, 0)).normalize());
+};
+document.getElementById('reset').onclick = () => { clearPath(); setSel(-1); hidden.clear(); lg.querySelectorAll('div').forEach(e => e.classList.remove('off')); document.getElementById('card').style.display = 'none'; style();
+  controls.autoRotate = true; tw = {t0: performance.now(), dur: 1200, p0: camera.position.clone(), t0v: controls.target.clone(), p1: HOME.clone(), t1: new THREE.Vector3()}; };
+
+// ---------- picking (screen-space nearest) ----------
+const tip = document.getElementById('tip'); let mx = -1, my = -1, hov = -1, dirty = false;
+renderer.domElement.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; dirty = true; });
+renderer.domElement.addEventListener('pointerleave', () => { mx = -1; dirty = true; });
+let downAt = null; renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => { if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) { const i = pick(e.clientX, e.clientY); if (i >= 0) focus(i); else if (!pathSet) { setSel(-1); } } downAt = null; });
+const v4 = new THREE.Vector4();
+function pick(px, py) {
+  camera.updateMatrixWorld(); const vp = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
+  let best = -1, bd = 1e9; const W = innerWidth, H = innerHeight;
+  for (let i = 0; i < N; i++) {
+    if (alpha[i] < .15) continue; const x = pos[i*3], y = pos[i*3+1], z = pos[i*3+2];
+    const w = vp[3]*x + vp[7]*y + vp[11]*z + vp[15]; if (w <= 0) continue;
+    const sx = (vp[0]*x + vp[4]*y + vp[8]*z + vp[12]) / w * .5 * W + W * .5, sy = -(vp[1]*x + vp[5]*y + vp[9]*z + vp[13]) / w * .5 * H + H * .5;
+    const d = Math.hypot(sx - px, sy - py), r = Math.max(9, Math.min(40, size[i] * 1.3 * nm.uniforms.scale.value / w));
+    if (d < r) { const score = d / r + w / 6000; if (score < bd) { bd = score; best = i; } }
+  }
+  return best;
+}
+
+// ---------- loop ----------
+const clock = {};
+function animate() {
+  requestAnimationFrame(animate);
+  if (tw) { const k = Math.min(1, (performance.now() - tw.t0) / tw.dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0v, tw.t1, e); if (k >= 1) tw = null; }
+  controls.update();
+  if (dirty) { dirty = false; const i = mx < 0 ? -1 : pick(mx, my); if (i !== hov) { hov = i; document.body.style.cursor = i >= 0 ? 'pointer' : ''; } if (i >= 0) { tip.style.display = 'block'; tip.style.left = mx + 14 + 'px'; tip.style.top = my + 12 + 'px'; tip.innerHTML = `<b>${esc(T[i].title)}</b><br><span style="opacity:.7">${esc(T[i].author)}${T[i].year ? ' · ' + T[i].year : ''}</span>`; } else tip.style.display = 'none'; }
+  // labels fade with distance
+  caps.forEach(c => { if (hidden.has(c.__c)) return; const d = camera.position.distanceTo(c.position); c.material.opacity = Math.min(.95, Math.max(.12, (d - 120) / 300)); });
+  hubs.forEach(h => { const d = camera.position.distanceTo(h.position), a = alpha[h.__i]; h.material.opacity = a < .15 ? 0 : Math.max(0, Math.min(.95, (330 - d) / 150)); });
+  renderer.render(scene, camera);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); nm.uniforms.scale.value = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(27.5))); });
+style(); animate();
+const L = document.getElementById('load'); L.style.opacity = 0; setTimeout(() => L.remove(), 900);
+})();
+</script></body></html>
