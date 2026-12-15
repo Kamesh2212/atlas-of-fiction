@@ -6,6 +6,8 @@ This repo holds both the pipeline that builds the map and the website that shows
 **Live map:** https://kamesh2212.github.io/atlas-of-fiction/
 (A smaller, hand-curated 107-book version: https://kamesh2212.github.io/maps-of-fiction/)
 
+Roadmap and design: [`design/DESIGN.md`](design/DESIGN.md) · How to contribute: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Tickets: [roadmap epic](https://github.com/Kamesh2212/atlas-of-fiction/issues/16)
+
 ## Using the map
 - Drag to turn, right-drag to move, scroll to zoom.
 - Hover a point for its title; click to fly to it and see genres and the 5 most similar books.
