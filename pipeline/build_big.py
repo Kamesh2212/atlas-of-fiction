@@ -6,6 +6,7 @@ import argparse, json, random, re, sys, time
 from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
+from types import SimpleNamespace
 import numpy as np, pandas as pd, scipy.sparse as sp
 import igraph as ig, leidenalg as la
 from sklearn.feature_extraction.text import TfidfTransformer
@@ -60,8 +61,8 @@ def embed(texts, cfg):
     return E
 
 
-def similarity(df, tags, texts, E, cfg):
-    """Top k_neigh neighbours and scores per book; also the genre-tag vocabulary."""
+def _features(df, tags, texts, E, cfg):
+    """Per-book signals used by the similarity score, and the cosine rescale range."""
     N = len(df)
     vocab = {t: i for i, t in enumerate(sorted({t for ts in tags for t in ts}))}
     rows, cols = zip(*[(i, vocab[t]) for i, ts in enumerate(tags) for t in ts]) if vocab else ([], [])
@@ -82,25 +83,45 @@ def similarity(df, tags, texts, E, cfg):
     ii, jj = rng.integers(0, N, cfg.cos_samples), rng.integers(0, N, cfg.cos_samples)
     smp = np.einsum("ij,ij->i", E[ii], E[jj])[ii != jj]; lo, hi = np.percentile(smp, cfg.cos_percentiles)
     log("cos range", round(lo, 3), round(hi, 3))
+    return SimpleNamespace(N=N, vocab=vocab, Xg=Xg, Xm=Xm, msz=msz, era=era, auth=auth, a_item=a_item, lo=lo, hi=hi)
 
-    K = cfg.k_neigh
+
+def _score(f, cfg, a, b, cos, G, inter):
+    """S for books a vs b, given their raw cosine, genre cosine and shared-motif count.
+    a and b are index arrays that broadcast together: a block (rows, 1) x (1, N), or two lists of pairs."""
+    cos = np.clip((cos - f.lo) / (f.hi - f.lo), 0, 1)
+    uni = f.msz[a] + f.msz[b] - inter
+    M = np.divide(inter, uni, out=np.zeros_like(inter), where=uni > 0)
+    Er = ((f.era[a] == f.era[b]) & (f.era[a] >= 0)).astype(np.float32)
+    Jf = cfg.genre_weight * G + cfg.motif_weight * M + cfg.era_weight * Er
+    ap = (f.a_item[a] + f.a_item[b]) / 2
+    return ap * cos + (1 - ap) * Jf + cfg.author_bonus * ((f.auth[a] == f.auth[b]) & (f.auth[a] != ""))
+
+
+def similarity(df, tags, texts, E, cfg):
+    """Top k_neigh neighbours and scores per book; also the genre-tag vocabulary."""
+    f = _features(df, tags, texts, E, cfg)
+    N, K = f.N, cfg.k_neigh
     topi = np.zeros((N, K), np.int32); tops = np.zeros((N, K), np.float32)
     for s in range(0, N, cfg.block):
         e = min(N, s + cfg.block)
-        cos = np.clip((E[s:e] @ E.T - lo) / (hi - lo), 0, 1)
-        G = (Xg[s:e] @ Xg.T).toarray()
-        inter = (Xm[s:e] @ Xm.T).toarray(); uni = msz[s:e, None] + msz[None, :] - inter
-        M = np.divide(inter, uni, out=np.zeros_like(inter), where=uni > 0)
-        Er = ((era[s:e, None] == era[None, :]) & (era[s:e, None] >= 0)).astype(np.float32)
-        Jf = cfg.genre_weight * G + cfg.motif_weight * M + cfg.era_weight * Er
-        ap = (a_item[s:e, None] + a_item[None, :]) / 2
-        S = ap * cos + (1 - ap) * Jf + cfg.author_bonus * ((auth[s:e, None] == auth[None, :]) & (auth[s:e, None] != ""))
+        S = _score(f, cfg, np.arange(s, e)[:, None], np.arange(N)[None, :],
+                   E[s:e] @ E.T, (f.Xg[s:e] @ f.Xg.T).toarray(), (f.Xm[s:e] @ f.Xm.T).toarray())
         S[np.arange(e - s), np.arange(s, e)] = -1
         idx = np.argpartition(-S, K, axis=1)[:, :K]
         sv = np.take_along_axis(S, idx, 1); o = np.argsort(-sv, 1)
         topi[s:e] = np.take_along_axis(idx, o, 1); tops[s:e] = np.take_along_axis(sv, o, 1)
         log("similarity rows", e)
-    return topi, tops, vocab
+    return topi, tops, f.vocab
+
+
+def pair_scores(df, tags, texts, E, cfg, a, b):
+    """S for the book pairs (a[i], b[i]) (row indices), by the same formula as similarity()."""
+    f = _features(df, tags, texts, E, cfg)
+    a, b = np.asarray(a, np.intp), np.asarray(b, np.intp)
+    return _score(f, cfg, a, b, np.einsum("ij,ij->i", E[a], E[b]),
+                  np.asarray(f.Xg[a].multiply(f.Xg[b]).sum(1)).ravel(),
+                  np.asarray(f.Xm[a].multiply(f.Xm[b]).sum(1)).ravel())
 
 
 def build_graph(topi, tops, cfg):
