@@ -53,6 +53,9 @@ class Config:
     min_big_clusters: int = 8
     max_top_share: float = 0.12         # largest cluster holds at most this share of books
     ari_seeds: int = 5                  # seeds 0..n-1 for the stability score
+    consensus: bool = False             # final partition = Leiden on the co-assignment weights of many runs
+    consensus_runs: int = 20            # Leiden runs behind one consensus partition
+    consensus_checks: int = 5           # independent consensus partitions compared for consensus_ari
     # metrics
     name_terms: int = 2                 # genre tags in a cluster name
     name_min_count: int = 3             # books in the cluster a tag needs to name it
@@ -74,4 +77,6 @@ def load_config(path=None) -> Config:
     cfg = Config(**over)
     if not (1 <= cfg.k_keep <= cfg.k_neigh and 1 <= cfg.top_similar <= cfg.k_neigh):
         raise SystemExit("need 1 <= k_keep <= k_neigh and 1 <= top_similar <= k_neigh")
+    if cfg.ari_seeds < 1 or cfg.consensus_runs < 1 or cfg.consensus_checks < 2:
+        raise SystemExit("need ari_seeds >= 1, consensus_runs >= 1 and consensus_checks >= 2")
     return cfg
