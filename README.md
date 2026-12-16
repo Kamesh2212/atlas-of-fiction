@@ -14,6 +14,26 @@ Roadmap and design: [`design/DESIGN.md`](design/DESIGN.md) · How to contribute:
 - Search by title or author; click the legend to hide a community.
 - **Find link** shows the shortest chain of similar books between any two titles.
 
+## Link to a book
+Books are addressed by their CMU Wikipedia id (`wid`, the last field of each node in `data.json`, see
+[`design/SCHEMA.md`](design/SCHEMA.md)), so links survive rebuilds.
+
+- `?book=<wid>` flies to a book:
+  `https://kamesh2212.github.io/atlas-of-fiction/?book=24162` (Pride and Prejudice)
+- `?path=<wid>,<wid>` runs Find link between two books:
+  `https://kamesh2212.github.io/atlas-of-fiction/?path=24162,7923` (Pride and Prejudice to Dracula)
+
+The address bar updates as you pick books or find a link, so you can copy it to share.
+These parameters need a `data.json` with `"schema": 2`; with an older file they are ignored.
+
+## Embed
+Add `embed=1` to hide the search panel, legend and hint; a small "Open full map" link leads to the full page.
+It combines with `book` and `path`.
+```html
+<iframe src="https://kamesh2212.github.io/atlas-of-fiction/?embed=1&book=24162"
+        title="Atlas of Fiction" width="100%" height="520" style="border:0" loading="lazy"></iframe>
+```
+
 ## Repository layout
 ```
 docs/          the website, served by GitHub Pages
