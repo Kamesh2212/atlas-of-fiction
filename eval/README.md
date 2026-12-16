@@ -19,6 +19,17 @@ Progress is saved in the browser's `localStorage`, per address: keep using the s
 opening the page. Export now and then as a backup. Do not rerun step 1 with a changed dataset or config once you
 have started, because a new set of pairs starts from zero.
 
+## How the pairs are spread
+Score S under the default config, 40 pairs per stratum (repeats not counted). The page does not show the stratum or S.
+
+| Stratum | What it is | S min | S mean | S max |
+|---|---|---|---|---|
+| edge | linked on the map | 0.63 | 0.88 | 1.06 |
+| top-30 non-edge | near neighbours without a link | 0.62 | 0.74 | 0.90 |
+| mid-score | 40th-80th percentile of a pool of equal parts top-30 non-edges, same-cluster and different-cluster pairs (0.41-0.71) | 0.42 | 0.58 | 0.70 |
+| same cluster, not neighbours | same cluster, outside each other's top 30 | 0.12 | 0.44 | 0.65 |
+| different cluster | the low anchor | 0.06 | 0.28 | 0.50 |
+
 ## Rating guide
 **Would you recommend one of the two books to a reader who liked the other?**
 
