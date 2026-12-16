@@ -33,6 +33,11 @@ button{background:rgba(120,160,255,.16);border:1px solid rgba(160,185,255,.3);co
 #tip{position:fixed;pointer-events:none;display:none;padding:4px 9px;background:rgba(10,14,30,.9);border-radius:6px;border:1px solid #fff4;font-size:12.5px;z-index:8;max-width:300px}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#04060f;z-index:9;font:italic 18px Georgia,serif;transition:opacity .8s}
 #load small{font:12px system-ui;opacity:.5}
+#note{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 44px);padding:9px 14px;display:none;z-index:7;font-size:13px}
+#full{position:fixed;right:22px;top:18px;display:none;z-index:6;padding:6px 11px;color:#dfe6f5;text-decoration:none;font-size:13px}
+body.embed #panel,body.embed #legend,body.embed #hint{display:none}
+body.embed #full{display:block}
+body.embed h1{max-width:calc(100% - 200px)}
 @media(max-width:700px){#panel{width:calc(100% - 44px)}#card{width:calc(100% - 44px);top:auto;bottom:10px;max-height:45%}#legend,#hint,#reset{display:none}}
 </style></head><body>
 <div id="load">Untangling the shelves…<small id="loadsub">loading data</small></div>
@@ -48,6 +53,8 @@ button{background:rgba(120,160,255,.16);border:1px solid rgba(160,185,255,.3);co
 <div id="legend" class="glass"></div>
 <button id="reset">Reset view</button>
 <div id="tip"></div>
+<div id="note" class="glass" role="status"></div>
+<a id="full" class="glass" target="_blank" rel="noopener">Open full map ↗</a>
 <div id="hint">Drag: turn · Right-drag: move · Scroll: zoom · Click a book to fly to it</div>
 
 <script src="https://unpkg.com/three@0.147.0/build/three.min.js"></script>
@@ -63,7 +70,8 @@ const D = await (await fetch('data.json?v=' + DATA_VERSION)).json();
 document.getElementById('loadsub').textContent = 'building the sky';
 const {tags, clusters, edges, stats} = D;
 const N = D.nodes.length;
-const T = D.nodes.map(r => ({title: r[0], author: r[1], year: r[2], tg: r[3], cl: r[4], deg: r[5], br: r[6], bt: r[7], p: r[8], sim: r[9]}));
+const T = D.nodes.map(r => ({title: r[0], author: r[1], year: r[2], tg: r[3], cl: r[4], deg: r[5], br: r[6], bt: r[7], p: r[8], sim: r[9], wid: r[10]}));
+const hasWid = N > 0 && T[0].wid !== undefined; // schema 1 has no stable ids: URL parameters are ignored
 const EXT = Math.max(...T.map(n => Math.hypot(...n.p)));
 const low = T.map(n => (n.title + ' ' + n.author).toLowerCase());
 document.getElementById('sub').textContent = `${N.toLocaleString()} novels · ${stats.clusters} communities · modularity ${stats.modularity} · stability ${stats.ari}`;
@@ -149,7 +157,42 @@ function flyTo(target, dist, dir) {
   const d = dir || camera.position.clone().sub(controls.target).normalize();
   tw = {t0: performance.now(), dur: 1200, p0: camera.position.clone(), t0v: controls.target.clone(), p1: target.clone().add(d.multiplyScalar(dist)), t1: target.clone()};
 }
-function focus(i) { const n = T[i]; setSel(i); clearPath(true); showCard(i); flyTo(new THREE.Vector3(...n.p), 70); }
+function focus(i) { const n = T[i]; setSel(i); clearPath(true); showCard(i); flyTo(new THREE.Vector3(...n.p), 70); syncUrl('book', [i]); }
+
+// ---------- deep links ----------
+const byWid = new Map(hasWid ? T.map((n, i) => [String(n.wid), i]) : []);
+// URL of the current page with ?book / ?path replaced (other parameters are kept)
+function linkTo(key, ids, embed) {
+  const q = new URLSearchParams(location.search); q.delete('book'); q.delete('path'); if (!embed) q.delete('embed');
+  const parts = [q.toString(), key ? key + '=' + ids.map(i => T[i].wid).join(',') : ''].filter(Boolean);
+  return location.pathname + (parts.length ? '?' + parts.join('&') : '') + location.hash;
+}
+function syncUrl(key, ids) {
+  if (!hasWid) return;
+  history.replaceState(history.state, '', linkTo(key, ids, true));
+  document.getElementById('full').href = linkTo(key, ids, false);
+}
+function note(text) { const e = document.getElementById('note'); e.textContent = text; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 8000); }
+function openFromUrl() {
+  if (!hasWid) return;
+  const q = new URLSearchParams(location.search), errors = [];
+  if (q.get('embed') === '1') { document.body.classList.add('embed'); document.getElementById('full').href = linkTo('', [], false); }
+  const find = w => { if (!/^\d+$/.test(w)) errors.push(`"${w.slice(0, 20)}" is not a book id.`); else if (!byWid.has(w)) errors.push(`No book with id ${w.slice(0, 20)} on this map.`); return byWid.get(w); };
+  let done = false;
+  if (q.has('path')) {
+    const w = q.get('path').split(',');
+    if (w.length !== 2) errors.push('A path link needs two book ids: path=<id>,<id>.');
+    else {
+      const [A, B] = w.map(find);
+      if (A !== undefined && B !== undefined) {
+        [['a', A], ['b', B]].forEach(([id, i]) => { const e = document.getElementById(id); e.value = T[i].title; e.dataset.id = i; });
+        const err = findPath(A, B); if (err) errors.push(err); else done = true;
+      }
+    }
+  }
+  if (!done && q.has('book')) { const i = find(q.get('book')); if (i !== undefined) { focus(i); done = true; } }
+  if (errors.length) note(errors.join(' '));
+}
 
 // ---------- card ----------
 function showCard(i) {
@@ -163,7 +206,7 @@ function showCard(i) {
   document.getElementById('card').style.display = 'block';
   document.querySelectorAll('#card .nb').forEach(e => e.onclick = () => focus(+e.dataset.i));
 }
-document.getElementById('x').onclick = () => { document.getElementById('card').style.display = 'none'; setSel(-1); };
+document.getElementById('x').onclick = () => { document.getElementById('card').style.display = 'none'; setSel(-1); if (!pathSet) syncUrl(); };
 
 // ---------- legend ----------
 const lg = document.getElementById('legend');
@@ -191,13 +234,19 @@ function clearPath(keepMsg) {
   pathSet = null; if (pathMesh) { scene.remove(pathMesh); pathMesh.geometry.dispose(); pathMesh = null; } pathLabels.forEach(l => scene.remove(l)); pathLabels = [];
   if (!keepMsg) document.getElementById('pathmsg').textContent = ''; style();
 }
-document.getElementById('clr').onclick = () => { clearPath(); setSel(-1); ['q', 'a', 'b'].forEach(i => { const e = document.getElementById(i); e.value = ''; e.dataset.id = ''; }); document.getElementById('card').style.display = 'none'; };
+document.getElementById('clr').onclick = () => { clearPath(); setSel(-1); ['q', 'a', 'b'].forEach(i => { const e = document.getElementById(i); e.value = ''; e.dataset.id = ''; }); document.getElementById('card').style.display = 'none'; syncUrl(); };
 document.getElementById('find').onclick = () => {
   const A = +document.getElementById('a').dataset.id, B = +document.getElementById('b').dataset.id, msg = document.getElementById('pathmsg');
   if (document.getElementById('a').dataset.id === '' || document.getElementById('b').dataset.id === '' || isNaN(A) || isNaN(B)) { msg.textContent = 'Pick two books from the suggestions.'; return; }
+  const err = findPath(A, B); if (err) msg.textContent = err;
+};
+// draws the shortest chain from A to B; returns a message instead if there is none
+function findPath(A, B) {
+  const msg = document.getElementById('pathmsg');
+  if (A === B) return 'Pick two different books.';
   const prev = new Int32Array(N).fill(-2); prev[A] = -1; const q = [A];
   for (let h = 0; h < q.length && prev[B] === -2; h++) for (const v of adj[q[h]]) if (prev[v] === -2) { prev[v] = q[h]; q.push(v); }
-  if (prev[B] === -2) { msg.textContent = 'No chain of similar books connects these two.'; return; }
+  if (prev[B] === -2) return 'No chain of similar books connects these two.';
   const path = []; for (let u = B; u !== -1; u = prev[u]) path.unshift(u);
   clearPath(); setSel(-1); pathSet = new Set(path);
   const pts = path.map(i => new THREE.Vector3(...T[i].p)); const cp = new THREE.CurvePath(); for (let k = 0; k < pts.length - 1; k++) cp.add(new THREE.LineCurve3(pts[k], pts[k + 1]));
@@ -207,16 +256,18 @@ document.getElementById('find').onclick = () => {
   msg.innerHTML = `<b>${path.length - 1} step${path.length > 2 ? 's' : ''}</b><br>` + path.map(i => esc(T[i].title)).join(' → ');
   const c = pts.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length), ext = Math.max(...pts.map(p => p.distanceTo(c)));
   flyTo(c, ext * 2.3 + 90, c.clone().normalize().add(new THREE.Vector3(0, .25, 0)).normalize());
-};
+  syncUrl('path', [A, B]);
+  return '';
+}
 document.getElementById('reset').onclick = () => { clearPath(); setSel(-1); hidden.clear(); lg.querySelectorAll('div').forEach(e => e.classList.remove('off')); document.getElementById('card').style.display = 'none'; style();
-  controls.autoRotate = true; tw = {t0: performance.now(), dur: 1200, p0: camera.position.clone(), t0v: controls.target.clone(), p1: HOME.clone(), t1: new THREE.Vector3()}; };
+  controls.autoRotate = true; tw = {t0: performance.now(), dur: 1200, p0: camera.position.clone(), t0v: controls.target.clone(), p1: HOME.clone(), t1: new THREE.Vector3()}; syncUrl(); };
 
 // ---------- picking (screen-space nearest) ----------
 const tip = document.getElementById('tip'); let mx = -1, my = -1, hov = -1, dirty = false;
 renderer.domElement.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; dirty = true; });
 renderer.domElement.addEventListener('pointerleave', () => { mx = -1; dirty = true; });
 let downAt = null; renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
-renderer.domElement.addEventListener('pointerup', e => { if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) { const i = pick(e.clientX, e.clientY); if (i >= 0) focus(i); else if (!pathSet) { setSel(-1); } } downAt = null; });
+renderer.domElement.addEventListener('pointerup', e => { if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) { const i = pick(e.clientX, e.clientY); if (i >= 0) focus(i); else if (!pathSet) { setSel(-1); syncUrl(); } } downAt = null; });
 const v4 = new THREE.Vector4();
 function pick(px, py) {
   camera.updateMatrixWorld(); const vp = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
@@ -244,7 +295,7 @@ function animate() {
   renderer.render(scene, camera);
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); nm.uniforms.scale.value = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(27.5))); });
-style(); animate();
+style(); animate(); openFromUrl();
 const L = document.getElementById('load'); L.style.opacity = 0; setTimeout(() => L.remove(), 900);
 })();
 </script></body></html>
