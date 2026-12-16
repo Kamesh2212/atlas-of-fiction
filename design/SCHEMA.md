@@ -31,6 +31,23 @@ times 100, rounded to an integer. It is usually 0-100 and can exceed 100 by up t
 | 8 | position | float[3] | `[x, y, z]`, 1 decimal. All 0 in a `--no-layout` build. |
 | 9 | similar | [int, int][] | The 5 most similar books as `[row index, score]`, best first. They need not be linked by an edge. |
 | 10 | wid | int | CMU `Wikipedia_ID`: the stable book id. Use it in exports and links; row indices change between builds. |
+| 11 | conf | int | 0-100: how reliably the book lands in this cluster across Leiden runs (see below). |
+
+`conf` is the share of runs that put the book in the run community that best overlaps (Jaccard index) its cluster.
+With `consensus` off the runs are the `ari_seeds` reruns, so by default it takes only the values 0, 20, ..., 100.
+With `consensus` on they are the `consensus_runs` runs behind the partition (steps of 5 by default).
+
+## Consensus clustering (`consensus: true`, off by default)
+1. The resolution sweep runs as usual and picks the resolution.
+2. Leiden runs `consensus_runs` times at that resolution with different seeds.
+3. Each existing edge is re-weighted by the share of those runs that put its two books together.
+4. Leiden runs once on that graph, at the same resolution, giving the clusters. The sweep is not repeated on the
+   consensus graph, so `max_top_share` is not re-enforced; the build log says if the largest cluster exceeds it.
+
+Stability (`consensus_ari`, 2026-12): the default 20 runs give 0.84, just under the 0.85 target (0.836-0.848 over
+three sets of seed blocks); 50 runs give 0.878 (0.850-0.878). `experiments/consensus.json` uses 50.
+
+`edges` in `data.json` keep the similarity scores, and `modularity` is still computed on them.
 
 ## `edges[k]`
 | Pos | Name | Type | Meaning |
@@ -58,6 +75,7 @@ Edges are sorted by `(a, b)`: all mutual 10-nearest-neighbour pairs plus each bo
 | `clusters` | int | Clusters. |
 | `modularity` | float | Weighted modularity of the chosen partition, 3 decimals. |
 | `ari` | float | Mean adjusted Rand index against Leiden reruns with seeds 0-4 (stability), 3 decimals. |
+| `consensus_ari` | float | Only with `consensus` on: mean pairwise adjusted Rand index of 5 (`consensus_checks`) consensus partitions built from disjoint seed blocks, 3 decimals. |
 | `purity` | float | Unweighted mean over clusters of the share of books with the cluster's most common dominant genre, 3 decimals. |
 
 The numbers 5, 8, 10 and seeds 0-4 above are the defaults in `pipeline/config.py`

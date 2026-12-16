@@ -120,11 +120,39 @@ def build_graph(topi, tops, cfg):
     return g, E_list, W
 
 
+def _leiden(g, res, seed):
+    return la.find_partition(g, la.RBConfigurationVertexPartition, weights="weight", resolution_parameter=res, seed=seed)
+
+
+def _consensus(g, res, block, cfg):
+    """One consensus partition and the runs behind it. Each block uses its own seeds (after the ari_seeds range)."""
+    first = cfg.ari_seeds + block * cfg.consensus_runs
+    runs = np.array([_leiden(g, res, first + s).membership for s in range(cfg.consensus_runs)])
+    a, b = np.array(g.get_edgelist()).T
+    h = g.copy(); h.es["weight"] = (runs[:, a] == runs[:, b]).mean(0).tolist()      # share of runs joining the ends
+    return np.array(_leiden(h, res, cfg.seed + block).membership), runs
+
+
+def _confidence(memb, runs):
+    """Per book, the share of runs (int 0-100) that put it in the run community best overlapping (Jaccard)
+    its community in memb."""
+    N = len(memb); final = np.unique(memb, return_inverse=True)[1]; size_f = np.bincount(final)
+    hits = np.zeros(N)
+    for run in runs:
+        run = np.unique(run, return_inverse=True)[1]; size_r = np.bincount(run)
+        both = sp.csr_matrix((np.ones(N), (final, run)), shape=(len(size_f), len(size_r))).tocoo()   # overlap counts
+        jac = both.data / (size_f[both.row] + size_r[both.col] - both.data)
+        best = np.asarray(sp.csr_matrix((jac, (both.row, both.col)), shape=both.shape).argmax(1)).ravel()
+        hits += run == best[final]
+    return np.rint(100 * hits / len(runs)).astype(int)
+
+
 def cluster(g, cfg):
-    """Leiden over the resolution grid; returns membership (0 = largest), modularity, ARI, resolution and sweep."""
+    """Leiden over the resolution grid; returns membership (0 = largest), modularity, ARI, resolution and sweep.
+    With cfg.consensus the membership is the consensus partition at the resolution the sweep chose.
+    Per-book confidence (and consensus_ari) are left on the graph, as g["conf"], for metrics()."""
     N = g.vcount()
-    leiden = lambda res, seed: la.find_partition(g, la.RBConfigurationVertexPartition, weights="weight",
-                                                 resolution_parameter=res, seed=seed)
+    leiden = lambda res, seed: _leiden(g, res, seed)
     best = None; sweep = []
     for res in cfg.resolutions:
         p = leiden(res, cfg.seed)
@@ -138,7 +166,21 @@ def cluster(g, cfg):
         p = leiden(cfg.fallback_resolution, cfg.seed)
         best = (g.modularity(p.membership, weights="weight"), cfg.fallback_resolution, p.membership)
     mod, res, memb = best; memb = np.array(memb)
-    ari = float(np.mean([adjusted_rand_score(memb, leiden(res, s).membership) for s in range(cfg.ari_seeds)]))
+    plain = [leiden(res, s).membership for s in range(cfg.ari_seeds)]
+    if cfg.consensus:
+        memb, runs = _consensus(g, res, 0, cfg)
+        mod = g.modularity(memb.tolist(), weights="weight")      # on the similarity weights, comparable with off
+        others = [_consensus(g, res, b, cfg)[0] for b in range(1, cfg.consensus_checks)]
+        parts = [memb] + others
+        g["consensus_ari"] = float(np.mean([adjusted_rand_score(p, q) for i, p in enumerate(parts) for q in parts[i + 1:]]))
+        top = int(np.bincount(memb).max())
+        log("consensus ARI", round(g["consensus_ari"], 3), "largest", top,
+            "" if top <= cfg.max_top_share * N else "(over max_top_share)")
+    else:
+        runs = plain
+    ari = float(np.mean([adjusted_rand_score(memb, p) for p in plain]))
+    g["conf"] = _confidence(memb, runs)
+    log("confidence percentiles 10/25/50/75/90", np.percentile(g["conf"], [10, 25, 50, 75, 90]).tolist())
     # re-number clusters by size
     remap = {c: i for i, (c, _) in enumerate(Counter(memb).most_common())}; memb = np.array([remap[c] for c in memb])
     log("clusters", len(remap), "modularity", round(mod, 3), "ARI", round(ari, 3), "res", res)
@@ -167,7 +209,9 @@ def metrics(g, memb, mod, ari, tags, dom, cfg):
         names.append(", ".join(t for _, t in sc) or "mixed")
 
     stats = dict(N=N, edges=g.ecount(), clusters=K, modularity=round(mod, 3), ari=round(ari, 3), purity=round(pur, 3))
-    return dict(deg=deg, bridge=bridge, btw=btw, names=names, stats=stats)
+    if "consensus_ari" in g.attributes():
+        stats["consensus_ari"] = round(g["consensus_ari"], 3)
+    return dict(deg=deg, bridge=bridge, btw=btw, names=names, stats=stats, conf=g["conf"])
 
 
 def layout(g, cfg):
@@ -196,7 +240,7 @@ def export(path, df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg):
                       round(float(m["bridge"][i]), 2), round(float(m["btw"][i]), 3),
                       [round(float(v), 1) for v in pos[i]],
                       [[int(j), int(round(float(s) * 100))] for j, s in zip(topi[i, :cfg.top_similar], tops[i, :cfg.top_similar])],
-                      int(df.Wikipedia_ID[i])])
+                      int(df.Wikipedia_ID[i]), int(m["conf"][i])])
     payload = dict(schema=2, tags=tag_list, clusters=clusters, nodes=nodes,
                    edges=[[int(a), int(b), int(round(w * 100))] for (a, b), w in zip(E_list, W)], stats=m["stats"])
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
