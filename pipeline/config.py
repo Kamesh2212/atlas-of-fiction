@@ -1,0 +1,77 @@
+"""Every tunable of build_big.py. The defaults reproduce the published map.
+Override any field with `build_big.py --config file.json`, e.g. {"k_keep": 8}."""
+import json
+from dataclasses import dataclass, field, fields
+from pathlib import Path
+
+
+def _motifs():
+    return {
+        "coming-of-age": [r"\bcoming of age\b", r"\bbildungsroman\b", r"\bboarding school\b", r"\bschool\b"],
+        "detective": [r"\bdetective\b", r"\binvestigat\w*", r"\bwhodunit\b", r"\bmurder\b"],
+        "revenge": [r"\brevenge\b", r"\bvengeance\b"],
+        "haunted/horror": [r"\bhaunted\b", r"\bghost\b", r"\bpossess\w*", r"\bvampire\w*", r"\bmonster\b"],
+        "plague/apocalypse": [r"\bplague\b", r"\bpandemic\b", r"\bapocalyp\w*", r"\bepidemic\b"],
+        "quest": [r"\bquest\b", r"\bprophecy\b", r"\bwizard\b", r"\bmagic\w*"],
+        "love": [r"\bforbidden love\b", r"\bstar[- ]crossed\b", r"\bmarriage\b", r"\bromance\b", r"\bfall\w* in love\b"],
+        "war/space": [r"\bwar\b", r"\bfleet\b", r"\bspace\b", r"\balien\w*", r"\bplanet\b"],
+    }
+
+
+@dataclass
+class Config:
+    # load
+    min_words: int = 25                 # shorter summaries are dropped
+    max_chars: int = 3000               # summary characters passed to the embedding and motif steps
+    # embed
+    model: str = "all-MiniLM-L6-v2"
+    batch_size: int = 64
+    # similarity: S = a*cos + (1-a)*(genre + motif + era) + author_bonus
+    a_default: float = 0.70             # weight of the text cosine
+    a_short: float = 0.62               # ... for summaries under short_words words
+    a_no_tags: float = 0.92             # ... for books without genre tags
+    short_words: int = 80
+    genre_weight: float = 0.65
+    motif_weight: float = 0.20
+    era_weight: float = 0.15
+    author_bonus: float = 0.06
+    motifs: dict = field(default_factory=_motifs)                       # name -> regexes
+    eras: list = field(default_factory=lambda: [[0, 1850], [1850, 1900], [1900, 1945],
+                                                [1945, 1980], [1980, 2000], [2000, 3000]])  # [from, to)
+    cos_percentiles: list = field(default_factory=lambda: [1.0, 99.95])  # cosine rescaled to 0..1 between these
+    cos_samples: int = 3_000_000        # random pairs used for the percentiles
+    cos_seed: int = 1
+    block: int = 700                    # rows per similarity block (memory use)
+    k_neigh: int = 30                   # neighbours kept per book before the graph step
+    # graph
+    k_keep: int = 10                    # mutual k-nearest-neighbour edges
+    # cluster
+    seed: int = 42                      # Leiden seed
+    resolutions: list = field(default_factory=lambda: [0.4, 0.6, 0.8, 1.0, 1.3, 1.7, 2.2])
+    fallback_resolution: float = 1.0    # used if no resolution passes the size caps
+    big_cluster: int = 25               # size from which a cluster counts as big
+    min_big_clusters: int = 8
+    max_top_share: float = 0.12         # largest cluster holds at most this share of books
+    ari_seeds: int = 5                  # seeds 0..n-1 for the stability score
+    # metrics
+    name_terms: int = 2                 # genre tags in a cluster name
+    name_min_count: int = 3             # books in the cluster a tag needs to name it
+    generic_tags: list = field(default_factory=lambda: ["fiction", "novel", "speculative fiction", "children's literature"])
+    # layout
+    layout_seed: int = 42
+    layout_radius: float = 520.0        # radius_percentile of the books are scaled to this distance
+    radius_percentile: float = 97.0
+    # export
+    max_tags: int = 8                   # genre tags stored per book
+    top_similar: int = 5                # similar books stored per book
+
+
+def load_config(path=None) -> Config:
+    over = json.loads(Path(path).read_text(encoding="utf-8-sig")) if path else {}
+    unknown = sorted(set(over) - {f.name for f in fields(Config)})
+    if unknown:
+        raise SystemExit(f"unknown config keys: {', '.join(unknown)}")
+    cfg = Config(**over)
+    if not (1 <= cfg.k_keep <= cfg.k_neigh and 1 <= cfg.top_similar <= cfg.k_neigh):
+        raise SystemExit("need 1 <= k_keep <= k_neigh and 1 <= top_similar <= k_neigh")
+    return cfg

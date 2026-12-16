@@ -1,17 +1,22 @@
 ﻿"""Community-first 3D layout: each community gets a sphere (radius ~ size^(1/3)), spheres are packed without overlap
 by a meta-graph force layout + overlap resolution, nodes are laid out (DrL/FR) inside their sphere.
 Step 2. Reads build/data.json (graph + communities), writes docs/data.json (the live site's data) with new positions.
-Run from the repo root: python pipeline/relayout.py"""
-import json
+Run from the repo root: python pipeline/relayout.py [--in build/data.json] [--out docs/data.json]
+Only positions and cluster radii change; every other field is passed through."""
+import argparse, json
 from pathlib import Path
 import numpy as np, igraph as ig
 
 REPO = Path(__file__).resolve().parent.parent
-SRC, DST = REPO / "build" / "data.json", REPO / "docs" / "data.json"
+ap = argparse.ArgumentParser()
+ap.add_argument("--in", dest="src", type=Path, default=REPO / "build" / "data.json")
+ap.add_argument("--out", dest="dst", type=Path, default=REPO / "docs" / "data.json")
+args = ap.parse_args()
+SRC, DST = args.src, args.dst
 D = json.loads(SRC.read_text(encoding="utf-8"))
 N, K = len(D["nodes"]), len(D["clusters"])
 cl = np.array([n[4] for n in D["nodes"]])
-E = np.array([[a, b, w / 100] for a, b, w in D["edges"]])
+E = np.array([[a, b, w / 100] for a, b, w, *_ in D["edges"]])
 rng = np.random.default_rng(3)
 
 # ---- inside each community ----
@@ -61,5 +66,6 @@ print("extent", round(float(np.linalg.norm(C, axis=1).max())), "overlaps left:",
 pos = local + C[cl]
 for i, n in enumerate(D["nodes"]): n[8] = [round(float(v), 1) for v in pos[i]]
 for c in range(K): D["clusters"][c]["c"] = [round(float(v), 1) for v in C[c]]; D["clusters"][c]["r"] = round(float(radius[c]), 1)
+DST.parent.mkdir(parents=True, exist_ok=True)
 DST.write_text(json.dumps(D, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print("wrote", DST, f"{DST.stat().st_size/1e6:.2f} MB")

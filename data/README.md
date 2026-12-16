@@ -7,7 +7,8 @@ It is the fiction subset of the [CMU Book Summary Dataset](https://www.cs.cmu.ed
 
 | Column | Used for |
 |---|---|
-| `Wikipedia_ID`, `Freebase_ID` | not used |
+| `Wikipedia_ID` | the stable book id (`wid`) |
+| `Freebase_ID` | not used |
 | `Title`, `Author` | labels; duplicate title + author pairs are dropped |
 | `Pub_Date` | the first 4-digit year is the publication era |
 | `Genres` | Freebase genre dictionary, e.g. `{"/m/06n90": "Science Fiction"}` |

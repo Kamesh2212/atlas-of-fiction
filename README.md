@@ -22,6 +22,7 @@ docs/          the website, served by GitHub Pages
 pipeline/      Python code that builds docs/data.json
   build_big.py step 1: similarity, graph, Leiden communities -> build/data.json
   relayout.py  step 2: community-first 3D layout -> docs/data.json
+  config.py    every tunable of step 1
   taxonomy.py  genre hierarchy and text helpers from the original Maps_of_Fiction pipeline
 data/          the source dataset goes here (not committed, see data/README.md)
 ```
@@ -32,9 +33,12 @@ pip install -r requirements.txt
 python pipeline/build_big.py
 python pipeline/relayout.py
 ```
+`build_big.py` also takes `--config <json>` (overrides for `pipeline/config.py`), `--out <dir>` and `--no-layout`,
+and writes `metrics.json` next to `data.json`. The file format is in [`design/SCHEMA.md`](design/SCHEMA.md).
 Put `fiction_only_books.csv` in `data/` first. The first run encodes all summaries (about 5 minutes on a CPU)
 and caches the embeddings in `pipeline/cache/`; later runs reuse them.
-The 3D layout is random, so each rebuild gives a new arrangement; the communities and statistics stay the same.
+The `build_big.py` layout is seeded; `relayout.py` still arranges books inside a community at random,
+so each rebuild of `docs/data.json` looks a little different. The communities and statistics stay the same.
 After a rebuild, bump `DATA_VERSION` in `docs/index.html` so visitors don't get a cached old `data.json`.
 
 ## How the map is built
