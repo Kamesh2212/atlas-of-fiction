@@ -59,6 +59,21 @@
   "benchmark_rho": null,
   "benchmark_n": null
  },
+ "motifs_nli": {
+  "books": 8243,
+  "edges": 20203,
+  "clusters": 71,
+  "resolution": 1.3,
+  "modularity": 0.845,
+  "ari": 0.671,
+  "purity": 0.806,
+  "purity_circular": true,
+  "overlap10": 0.831,
+  "author_recall10": 0.3,
+  "author_recall_books": 6421,
+  "benchmark_rho": null,
+  "benchmark_n": null
+ },
  "no_author": {
   "books": 8243,
   "edges": 19965,

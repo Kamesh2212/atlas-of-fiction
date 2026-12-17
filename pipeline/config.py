@@ -18,6 +18,19 @@ def _motifs():
     }
 
 
+def _hypotheses():
+    return {
+        "coming-of-age": "This story is about a young person growing up.",
+        "detective": "This story involves a detective investigating a crime.",
+        "revenge": "This story involves revenge.",
+        "haunted/horror": "This story involves ghosts, monsters or horror.",
+        "plague/apocalypse": "This story involves a plague or the end of the world.",
+        "quest": "This story involves a quest, a prophecy or magic.",
+        "love": "This story is a love story.",
+        "war/space": "This story involves war or outer space.",
+    }
+
+
 @dataclass
 class Config:
     # load
@@ -40,6 +53,14 @@ class Config:
     era_weight: float = 0.15
     author_bonus: float = 0.06
     motifs: dict = field(default_factory=_motifs)                       # name -> regexes
+    motif_method: str = "regex"         # "regex": the patterns above; "nli": zero-shot NLI (pipeline/motifs.py)
+    motif_model: str = "MoritzLaurer/deberta-v3-base-zeroshot-v2.0"
+    motif_hypotheses: dict = field(default_factory=_hypotheses)         # nli: motif -> hypothesis
+    motif_thresholds: dict = field(default_factory=dict)                # nli: motif -> entailment probability needed
+    motif_threshold: float = 0.5        # nli: threshold for motifs not in motif_thresholds
+    motif_chunk_tokens: int = 400       # nli: summary tokens per chunk (a motif is present if any chunk passes)
+    motif_chunk_stride: int = 300
+    motif_batch_size: int = 32
     eras: list = field(default_factory=lambda: [[0, 1850], [1850, 1900], [1900, 1945],
                                                 [1945, 1980], [1980, 2000], [2000, 3000]])  # [from, to)
     cos_percentiles: list = field(default_factory=lambda: [1.0, 99.95])  # cosine rescaled to 0..1 between these
@@ -83,6 +104,10 @@ def load_config(path=None) -> Config:
         raise SystemExit("need 1 <= k_keep <= k_neigh and 1 <= top_similar <= k_neigh")
     if cfg.ari_seeds < 1 or cfg.consensus_runs < 1 or cfg.consensus_checks < 2:
         raise SystemExit("need ari_seeds >= 1, consensus_runs >= 1 and consensus_checks >= 2")
+    if cfg.motif_method not in ("regex", "nli"):
+        raise SystemExit('motif_method must be "regex" or "nli"')
+    if not 1 <= cfg.motif_chunk_stride <= cfg.motif_chunk_tokens <= 480:
+        raise SystemExit("need 1 <= motif_chunk_stride <= motif_chunk_tokens <= 480")
     if cfg.embed_mode not in ("truncate", "chunked"):
         raise SystemExit('embed_mode must be "truncate" or "chunked"')
     if not 1 <= cfg.embed_stride <= cfg.embed_window - 2:

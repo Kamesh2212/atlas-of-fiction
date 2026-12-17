@@ -16,6 +16,7 @@ from sklearn.metrics import adjusted_rand_score
 HERE = Path(__file__).resolve().parent; REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 from config import Config, load_config
+from motifs import motif_tags
 from taxonomy import (parse_genres_cell, extract_tags, clean_text, classify_genres, hier_lc,
                       build_tertiary_to_primary_map as build_t2p, choose_dominant_primary as choose_dom)
 
@@ -132,7 +133,7 @@ def _features(df, tags, texts, E, cfg):
     rows, cols = zip(*[(i, vocab[t]) for i, ts in enumerate(tags) for t in ts]) if vocab else ([], [])
     Xg = sp.csr_matrix((np.ones(len(rows), np.float32), (rows, cols)), shape=(N, len(vocab)))
     Xg = normalize(TfidfTransformer(sublinear_tf=True).fit_transform(Xg)).astype(np.float32)   # IDF-weighted genre cosine
-    mt = [extract_tags(t, cfg.motifs) for t in texts]; mv = {m: i for i, m in enumerate(cfg.motifs)}
+    mt = motif_tags(texts, cfg); mv = {m: i for i, m in enumerate(cfg.motifs)}
     r2, c2 = zip(*[(i, mv[m]) for i, ms in enumerate(mt) for m in ms]) if any(mt) else ([], [])
     Xm = sp.csr_matrix((np.ones(len(r2), np.float32), (r2, c2)), shape=(N, len(mv))); msz = np.asarray(Xm.sum(1)).ravel()
     era = np.full(N, -1)
