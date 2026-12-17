@@ -22,10 +22,14 @@ def _motifs():
 class Config:
     # load
     min_words: int = 25                 # shorter summaries are dropped
-    max_chars: int = 3000               # summary characters passed to the embedding and motif steps
+    max_chars: int = 3000               # summary characters passed to the motif step, and to the embedding in truncate mode
     # embed
     model: str = "all-MiniLM-L6-v2"
     batch_size: int = 64
+    embed_mode: str = "truncate"        # "truncate": one pass, the model cuts at its token limit;
+                                        # "chunked": the whole summary (max_chars ignored) in windows, mean-pooled
+    embed_window: int = 256             # chunked: tokens per window, special tokens included (capped at the model's limit)
+    embed_stride: int = 200             # chunked: tokens from one window start to the next
     # similarity: S = a*cos + (1-a)*(genre + motif + era) + author_bonus
     a_default: float = 0.70             # weight of the text cosine
     a_short: float = 0.62               # ... for summaries under short_words words
@@ -79,4 +83,8 @@ def load_config(path=None) -> Config:
         raise SystemExit("need 1 <= k_keep <= k_neigh and 1 <= top_similar <= k_neigh")
     if cfg.ari_seeds < 1 or cfg.consensus_runs < 1 or cfg.consensus_checks < 2:
         raise SystemExit("need ari_seeds >= 1, consensus_runs >= 1 and consensus_checks >= 2")
+    if cfg.embed_mode not in ("truncate", "chunked"):
+        raise SystemExit('embed_mode must be "truncate" or "chunked"')
+    if not 1 <= cfg.embed_stride <= cfg.embed_window - 2:
+        raise SystemExit("need 1 <= embed_stride <= embed_window - 2 (no gaps between windows)")
     return cfg

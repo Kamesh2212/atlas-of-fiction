@@ -65,7 +65,7 @@ def main():
         if lk not in books:
             books[lk] = bb.load(cfg)
         df, tags, dom, texts = books[lk]
-        ek = (*lk, cfg.model)
+        ek = (*lk, cfg.model, cfg.embed_mode, cfg.embed_window, cfg.embed_stride)
         if ek not in embeddings:
             embeddings[ek] = bb.embed(texts, cfg)
         sk = json.dumps(asdict(cfg), sort_keys=True)
@@ -84,7 +84,8 @@ def main():
         out = BUILD / name
         out.mkdir(parents=True, exist_ok=True)
         bb.export(out / "data.json", df, tags, vocab, topi, tops, E_list, W, memb, m, np.zeros((len(df), 3), np.float32), cfg)
-        (out / "metrics.json").write_text(json.dumps(dict(stats=m["stats"], resolution=res, sweep=sweep, config=asdict(cfg)),
+        (out / "metrics.json").write_text(json.dumps(dict(stats=m["stats"], resolution=res, sweep=sweep, config=asdict(cfg),
+                                                          embedding=bb.embed_info(len(df), cfg)),
                                                      indent=1), encoding="utf-8")
 
         wid = df.Wikipedia_ID.to_numpy()

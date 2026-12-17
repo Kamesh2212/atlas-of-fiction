@@ -4,7 +4,7 @@ Writes <out>/data.json (see design/SCHEMA.md) and <out>/metrics.json.
 Tunables are in pipeline/config.py; embeddings are cached in pipeline/cache/<model>/."""
 import argparse, json, random, re, sys, time
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from types import SimpleNamespace
 import numpy as np, pandas as pd, scipy.sparse as sp
@@ -44,19 +44,83 @@ def load(cfg):
     return df, tags, dom, texts
 
 
-def embed(texts, cfg):
-    """Normalised embeddings, cached per model (and per max_chars when it is not the default)."""
+def _cache_path(n, cfg):
+    """pipeline/cache/<model>/ file for n books: one per mode (and per window/stride, or non-default max_chars)."""
     slug = re.sub(r"[^A-Za-z0-9._-]+", "--", cfg.model)
-    chars = "" if cfg.max_chars == Config.max_chars else f"_c{cfg.max_chars}"
-    path = CACHE / slug / f"emb_{len(texts)}{chars}.npy"
+    if cfg.embed_mode == "chunked":
+        tail = f"_chunked_w{cfg.embed_window}s{cfg.embed_stride}"
+    else:
+        tail = "" if cfg.max_chars == Config.max_chars else f"_c{cfg.max_chars}"
+    return CACHE / slug / f"emb_{n}{tail}.npy"
+
+
+def _windows(tokenizer, text, size, stride):
+    """text cut into substrings of `size` tokens whose starts are `stride` tokens apart."""
+    offs = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True, verbose=False)["offset_mapping"]
+    if len(offs) <= size:
+        return [text]
+    out = []
+    for s in range(0, len(offs), stride):
+        out.append(text[offs[s][0]:offs[min(s + size, len(offs)) - 1][1]])
+        if s + size >= len(offs):
+            break
+    return out
+
+
+def _encode_chunked(model, texts, cfg):
+    """Mean of the window embeddings of each text, re-normalised; also the number of windows."""
+    size = min(cfg.embed_window, model.max_seq_length) - model.tokenizer.num_special_tokens_to_add()
+    parts = [_windows(model.tokenizer, t, size, min(cfg.embed_stride, size)) for t in texts]
+    owner = np.repeat(np.arange(len(texts)), [len(p) for p in parts])
+    log("windows", len(owner))
+    W = model.encode([w for p in parts for w in p], batch_size=cfg.batch_size, normalize_embeddings=True,
+                     show_progress_bar=True).astype(np.float32)
+    E = np.zeros((len(texts), W.shape[1]), np.float32)
+    np.add.at(E, owner, W)
+    return normalize(E).astype(np.float32), len(owner)
+
+
+def _peak_ram_mb():
+    """Peak memory of this process so far."""
+    if sys.platform == "win32":
+        import psutil
+        return round(psutil.Process().memory_info().peak_wset / 2**20)
+    import resource
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (2**20 if sys.platform == "darwin" else 2**10))
+
+
+def embed_info(n, cfg):
+    """Encode time and peak memory recorded when the cached embeddings were built (None if not recorded)."""
+    path = _cache_path(n, cfg).with_suffix(".json")
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def embed(texts, cfg):
+    """Normalised embeddings, cached per model and mode."""
+    path = _cache_path(len(texts), cfg)
     if path.exists():
         E = np.load(path)
     else:
         from sentence_transformers import SentenceTransformer
-        E = SentenceTransformer(cfg.model).encode(texts, batch_size=cfg.batch_size, normalize_embeddings=True,
-                                                  show_progress_bar=False).astype(np.float32)
+        model = SentenceTransformer(cfg.model, trust_remote_code=False)
+        start = time.time()
+        if cfg.embed_mode == "chunked":
+            full = load(replace(cfg, max_chars=10**9))[3]           # same books, summaries not cut at max_chars
+            assert len(full) == len(texts)
+            E, windows = _encode_chunked(model, full, cfg)
+        else:
+            E = model.encode(texts, batch_size=cfg.batch_size, normalize_embeddings=True,
+                             show_progress_bar=False).astype(np.float32)
+            windows = len(texts)
+        info = dict(encode_seconds=round(time.time() - start, 1), peak_ram_mb=_peak_ram_mb(),
+                    device=str(model.device), windows=windows, batch_size=cfg.batch_size)
+        if model.device.type == "cuda":
+            import torch
+            info["peak_gpu_mb"] = round(torch.cuda.max_memory_allocated() / 2**20)
         path.parent.mkdir(parents=True, exist_ok=True)
         np.save(path, E)
+        path.with_suffix(".json").write_text(json.dumps(info), encoding="utf-8")
+        log("encoded", info)
     log("embeddings", E.shape)
     return E
 
@@ -285,7 +349,7 @@ def main():
     m = metrics(g, memb, mod, ari, tags, dom, cfg)
     pos = np.zeros((len(df), 3), np.float32) if args.no_layout else layout(g, cfg)
     export(args.out / "data.json", df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg)
-    report = dict(stats=m["stats"], resolution=res, sweep=sweep, config=asdict(cfg))
+    report = dict(stats=m["stats"], resolution=res, sweep=sweep, config=asdict(cfg), embedding=embed_info(len(df), cfg))
     (args.out / "metrics.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
 
 

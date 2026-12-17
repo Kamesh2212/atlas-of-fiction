@@ -1,0 +1,1 @@
+{"model": "BAAI/bge-m3", "embed_mode": "chunked", "embed_window": 8192, "embed_stride": 8190, "batch_size": 2}
