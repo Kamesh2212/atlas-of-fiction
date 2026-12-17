@@ -138,6 +138,8 @@ def _features(df, tags, texts, E, cfg):
     Xm = sp.csr_matrix((np.ones(len(r2), np.float32), (r2, c2)), shape=(N, len(mv))); msz = np.asarray(Xm.sum(1)).ravel()
     era = np.full(N, -1)
     for k, (lo, hi) in enumerate(cfg.eras): era[(df.year >= lo) & (df.year < hi)] = k
+    yr = pd.to_numeric(df.year, errors="coerce").to_numpy(np.float32)
+    yr[yr <= 0] = np.nan                       # year 0 / NaN = missing
     auth = df.ak.values
     ntag = np.array([len(t) for t in tags])
     a_item = np.where(ntag == 0, cfg.a_no_tags,
@@ -148,7 +150,7 @@ def _features(df, tags, texts, E, cfg):
     ii, jj = rng.integers(0, N, cfg.cos_samples), rng.integers(0, N, cfg.cos_samples)
     smp = np.einsum("ij,ij->i", E[ii], E[jj])[ii != jj]; lo, hi = np.percentile(smp, cfg.cos_percentiles)
     log("cos range", round(lo, 3), round(hi, 3))
-    return SimpleNamespace(N=N, vocab=vocab, Xg=Xg, Xm=Xm, msz=msz, era=era, auth=auth, a_item=a_item, lo=lo, hi=hi)
+    return SimpleNamespace(N=N, vocab=vocab, Xg=Xg, Xm=Xm, msz=msz, era=era, year=yr, auth=auth, a_item=a_item, lo=lo, hi=hi)
 
 
 def _score(f, cfg, a, b, cos, G, inter, parts=False):
@@ -158,7 +160,10 @@ def _score(f, cfg, a, b, cos, G, inter, parts=False):
     cos = np.clip((cos - f.lo) / (f.hi - f.lo), 0, 1)
     uni = f.msz[a] + f.msz[b] - inter
     M = np.divide(inter, uni, out=np.zeros_like(inter), where=uni > 0)
-    Er = ((f.era[a] == f.era[b]) & (f.era[a] >= 0)).astype(np.float32)
+    if cfg.era_mode == "kernel":
+        Er = np.nan_to_num(np.exp(-(((f.year[a] - f.year[b]) / cfg.era_sigma) ** 2)), nan=0.0).astype(np.float32)  # NaN year -> 0
+    else:
+        Er = ((f.era[a] == f.era[b]) & (f.era[a] >= 0)).astype(np.float32)
     Jf = cfg.genre_weight * G + cfg.motif_weight * M + cfg.era_weight * Er
     ap = (f.a_item[a] + f.a_item[b]) / 2
     bonus = cfg.author_bonus * ((f.auth[a] == f.auth[b]) & (f.auth[a] != ""))
