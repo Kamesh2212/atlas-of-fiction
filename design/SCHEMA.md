@@ -29,7 +29,7 @@ times 100, rounded to an integer. It is usually 0-100 and can exceed 100 by up t
 | 6 | bridge | float | 0-1: how spread its neighbours are over clusters (1 − Σ shareᵢ²); 0 = all in one. 2 decimals. |
 | 7 | betweenness | float | 0-1: shortest-path betweenness (unweighted) divided by the largest in the graph. 3 decimals. |
 | 8 | position | float[3] | `[x, y, z]`, 1 decimal. All 0 in a `--no-layout` build. |
-| 9 | similar | [int, int][] | The 5 most similar books as `[row index, score]`, best first. They need not be linked by an edge. |
+| 9 | similar | int[][] | The 5 most similar books as `[row index, score, plot, genre, motif, era, author]`, best first. They need not be linked by an edge. The last five are the parts of the score (see below); absent in older files, then the entry is `[row index, score]`. |
 | 10 | wid | int | CMU `Wikipedia_ID`: the stable book id. Use it in exports and links; row indices change between builds. |
 | 11 | conf | int | 0-100: how reliably the book lands in this cluster across Leiden runs (see below). |
 
@@ -49,12 +49,22 @@ three sets of seed blocks); 50 runs give 0.878 (0.850-0.878). `experiments/conse
 
 `edges` in `data.json` keep the similarity scores, and `modularity` is still computed on them.
 
+## Score parts
+With `a` the pair's plot weight (the mean of the two books' `a_item`), the score is the sum of five contributions:
+plot `a·cos`, genre `(1-a)·genre_weight·G`, motif `(1-a)·motif_weight·M`, era `(1-a)·era_weight·Er` and the same-author bonus.
+Each is stored as an int (x100, like the score) in that order, on every edge and every `similar` entry. They are rounded
+with the largest-remainder rule so they add up to the stored score, give or take 1 (about 5% of `similar` entries differ
+by 1, because the parts are recomputed per pair in a different float order than the block scores). They are computed
+only for exported pairs, by `components()` in `pipeline/build_big.py`; `similarity()` and `S` are unchanged.
+`pipeline/relayout.py` passes them through. Readers must work when they are missing.
+
 ## `edges[k]`
 | Pos | Name | Type | Meaning |
 |---|---|---|---|
 | 0 | a | int | Row index of one book. |
 | 1 | b | int | Row index of the other; `a < b`. |
 | 2 | weight | int | Score of the pair. |
+| 3-7 | plot, genre, motif, era, author | int | The five parts of the score (see below). Absent in older files. |
 
 Edges are sorted by `(a, b)`: all mutual 10-nearest-neighbour pairs plus each book's best neighbour.
 

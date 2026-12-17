@@ -21,7 +21,7 @@ h1 small{display:block;font:12px system-ui;opacity:.6;letter-spacing:.02em;margi
 .sug{position:absolute;left:0;right:0;top:40px;z-index:5;background:rgba(10,14,30,.96);border:1px solid rgba(160,185,255,.25);border-radius:8px;display:none;max-height:260px;overflow:auto}
 .sug div{padding:6px 10px;cursor:pointer;font-size:13px}.sug div:hover,.sug div.on{background:rgba(120,160,255,.22)}.sug i{opacity:.55;font-style:normal;margin-left:6px;font-size:12px}
 button{background:rgba(120,160,255,.16);border:1px solid rgba(160,185,255,.3);color:#dfe6f5;border-radius:8px;padding:7px 11px;cursor:pointer;font:inherit}button:hover{background:rgba(120,160,255,.3)}
-#pathmsg{font-size:12.5px;opacity:.88;margin-top:6px;max-height:90px;overflow:auto}
+#pathmsg{font-size:12.5px;opacity:.88;margin-top:6px;max-height:170px;overflow:auto}
 #pathnote{font-size:12px;color:#ffc83d}
 #filters{margin-top:8px;border-top:1px solid rgba(160,185,255,.18);padding-top:6px;font-size:12.5px}
 #filters summary{cursor:pointer;margin-bottom:4px}
@@ -42,6 +42,11 @@ button{background:rgba(120,160,255,.16);border:1px solid rgba(160,185,255,.3);co
 #card h3{margin:14px 0 6px;font:600 12px system-ui;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
 #card .nb{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;margin:2px 0;border-radius:7px;cursor:pointer;background:rgba(255,255,255,.04)}
 #card .nb:hover{background:rgba(255,255,255,.12)}#card .nb i{opacity:.55;font-style:normal;white-space:nowrap}
+#card .bar,.hopbox .bar{display:flex;height:5px;margin:3px 0 1px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+#card .bar b,.hopbox .bar b{display:block;height:100%}
+.cleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;opacity:.75;margin:2px 0 6px}.cleg b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.hop{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}.hop:hover,.hop.on{color:#7fb1ff}
+.hopbox{margin-top:6px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,.06)}
 #x{position:absolute;right:12px;top:8px;cursor:pointer;opacity:.6;font-size:18px}
 #legend{padding:10px 12px;max-width:360px;flex:0 1 auto;min-height:60px;overflow:auto}
 #legend .lr{display:flex;align-items:center;gap:8px;padding:2px 4px;border-radius:6px;cursor:pointer;font-size:12.5px}
@@ -264,6 +269,23 @@ function openFromUrl() {
   if (errors.length) note(errors.join(' '));
 }
 
+// ---------- score breakdown ----------
+// A score is plot + genre + motif + era + author parts (ints x100); see design/SCHEMA.md. Missing in older data files.
+const PARTS = [['Plot text', '#7fb1ff'], ['Genre tags', '#ffb347'], ['Motifs', '#c58aff'], ['Era', '#5fd38d'], ['Same author', '#ff6f91']];
+const partsOf = (row, from) => row.length >= from + 5 ? row.slice(from, from + 5) : null;
+const partsTip = (c, tot) => `${tot}%: ` + PARTS.map((p, k) => `${p[0]} ${c[k]}`).join(', ');
+const partsBar = (c, tot) => `<div class="bar" title="${partsTip(c, tot)}" aria-label="${partsTip(c, tot)}">` +
+  c.map((v, k) => v > 0 ? `<b style="width:${v}%;background:${PARTS[k][1]}"></b>` : '').join('') + '</div>';
+const partsLegend = () => `<div class="cleg">` + PARTS.map(p => `<span><b style="background:${p[1]}"></b>${p[0]}</span>`).join('') + '</div>';
+const edgeAt = new Map(); edges.forEach((e, k) => edgeAt.set(e[0] * N + e[1], k));
+function showHop(path, k) {
+  const a = path[k - 1], b = path[k], e = edges[edgeAt.get(Math.min(a, b) * N + Math.max(a, b))], c = e && partsOf(e, 3);
+  document.querySelectorAll('#pathmsg .hop').forEach(h => h.classList.toggle('on', +h.dataset.k === k));
+  document.getElementById('hopbox').innerHTML = `<div>${esc(T[a].title)} → ${esc(T[b].title)}: <b>${e ? e[2] + '%' : ''}</b></div>` +
+    (c ? partsBar(c, e[2]) + `<div style="font-size:12px;opacity:.85">` + PARTS.map((p, j) => `<span style="color:${p[1]}">■</span> ${p[0]} ${c[j]}`).join(' · ') + '</div>'
+       : '<div style="font-size:12px;opacity:.6">No score breakdown in this data file.</div>');
+}
+
 // ---------- card ----------
 const CONF_TIP = 'How often this book lands in this community when the clustering is rerun with different random seeds.';
 function showCard(i) {
@@ -274,7 +296,8 @@ function showCard(i) {
     n.tg.map(t => `<span class="tag">${esc(tags[t])}</span>`).join('') +
     `<h3>Position on the map</h3><div style="opacity:.85">${n.deg} close neighbours · bridge score ${n.br.toFixed(2)}${n.br > .6 ? ' (connects several communities)' : ''}</div>` +
     (n.conf === undefined ? '' : `<div style="opacity:.85"><span title="${CONF_TIP}">Confidence ${n.conf}%</span> <button id="confq" aria-label="What does confidence mean?" style="padding:0 6px;font-size:11px">?</button></div><div id="conftip" hidden style="font-size:12px;opacity:.65">${CONF_TIP}</div>`) +
-    `<h3>Most similar</h3>` + n.sim.map(s => `<div class="nb" data-i="${s[0]}"><span>${esc(T[s[0]].title)} <span style="opacity:.5">${esc(T[s[0]].author)}</span></span><i>${s[1]}%</i></div>`).join('');
+    `<h3>Most similar</h3>` + (n.sim.some(s => partsOf(s, 2)) ? partsLegend() : '') +
+    n.sim.map(s => { const c = partsOf(s, 2); return `<div class="nb" data-i="${s[0]}" style="flex-wrap:wrap"><span>${esc(T[s[0]].title)} <span style="opacity:.5">${esc(T[s[0]].author)}</span></span><i>${s[1]}%</i>${c ? `<div style="flex:0 0 100%">${partsBar(c, s[1])}</div>` : ''}</div>`; }).join('');
   document.getElementById('card').style.display = 'block';
   const cq = document.getElementById('confq'); if (cq) cq.onclick = () => { const t = document.getElementById('conftip'); t.hidden = !t.hidden; };
   document.querySelectorAll('#card .nb').forEach(e => e.onclick = () => focus(+e.dataset.i));
@@ -403,7 +426,10 @@ function findPath(A, B) {
   pathMesh = new THREE.Mesh(new THREE.TubeGeometry(cp, Math.max(8, path.length * 10), 1.1, 6, false), new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false})); scene.add(pathMesh);
   path.forEach(i => { const t = new SpriteText(T[i].title.length > 30 ? T[i].title.slice(0, 29) + '…' : T[i].title, 4.4, '#ffffff'); t.material.depthWrite = false; t.position.set(...T[i].p); t.position.y -= 8; scene.add(t); pathLabels.push(t); });
   style();
-  msg.innerHTML = `<b>${path.length - 1} step${path.length > 2 ? 's' : ''}</b><br>` + path.map(i => esc(T[i].title)).join(' → ');
+  msg.innerHTML = `<b>${path.length - 1} step${path.length > 2 ? 's' : ''}</b> <span style="opacity:.6">(click a book to see why it follows the one before)</span><br>` +
+    path.map((i, k) => k ? `<span class="hop" data-k="${k}" tabindex="0">${esc(T[i].title)}</span>` : esc(T[i].title)).join(' → ') + '<div id="hopbox" class="hopbox" style="display:none"></div>';
+  msg.querySelectorAll('.hop').forEach(h => { const go = () => { document.getElementById('hopbox').style.display = 'block'; showHop(path, +h.dataset.k); };
+    h.onclick = go; h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
   const c = pts.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length), ext = Math.max(...pts.map(p => p.distanceTo(c)));
   flyTo(c, ext * 2.3 + 90, c.clone().normalize().add(new THREE.Vector3(0, .25, 0)).normalize());
   syncUrl('path', [A, B]);
