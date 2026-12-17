@@ -51,6 +51,8 @@ class Config:
     genre_weight: float = 0.65
     motif_weight: float = 0.20
     era_weight: float = 0.15
+    era_mode: str = "bins"              # "bins": 1 if same entry in `eras`; "kernel": exp(-(year gap / era_sigma)^2), 0 if a year is missing
+    era_sigma: float = 15.0             # kernel: year gap (years) at which the era term has fallen to 1/e
     author_bonus: float = 0.06
     motifs: dict = field(default_factory=_motifs)                       # name -> regexes
     motif_method: str = "regex"         # "regex": the patterns above; "nli": zero-shot NLI (pipeline/motifs.py)
