@@ -151,16 +151,21 @@ def _features(df, tags, texts, E, cfg):
     return SimpleNamespace(N=N, vocab=vocab, Xg=Xg, Xm=Xm, msz=msz, era=era, auth=auth, a_item=a_item, lo=lo, hi=hi)
 
 
-def _score(f, cfg, a, b, cos, G, inter):
+def _score(f, cfg, a, b, cos, G, inter, parts=False):
     """S for books a vs b, given their raw cosine, genre cosine and shared-motif count.
-    a and b are index arrays that broadcast together: a block (rows, 1) x (1, N), or two lists of pairs."""
+    a and b are index arrays that broadcast together: a block (rows, 1) x (1, N), or two lists of pairs.
+    With parts=True returns the five contributions to S instead (plot, genre, motif, era, author); they sum to S."""
     cos = np.clip((cos - f.lo) / (f.hi - f.lo), 0, 1)
     uni = f.msz[a] + f.msz[b] - inter
     M = np.divide(inter, uni, out=np.zeros_like(inter), where=uni > 0)
     Er = ((f.era[a] == f.era[b]) & (f.era[a] >= 0)).astype(np.float32)
     Jf = cfg.genre_weight * G + cfg.motif_weight * M + cfg.era_weight * Er
     ap = (f.a_item[a] + f.a_item[b]) / 2
-    return ap * cos + (1 - ap) * Jf + cfg.author_bonus * ((f.auth[a] == f.auth[b]) & (f.auth[a] != ""))
+    bonus = cfg.author_bonus * ((f.auth[a] == f.auth[b]) & (f.auth[a] != ""))
+    if parts:
+        return np.stack([ap * cos, (1 - ap) * cfg.genre_weight * G, (1 - ap) * cfg.motif_weight * M,
+                         (1 - ap) * cfg.era_weight * Er, bonus], -1)
+    return ap * cos + (1 - ap) * Jf + bonus
 
 
 def similarity(df, tags, texts, E, cfg):
@@ -180,13 +185,35 @@ def similarity(df, tags, texts, E, cfg):
     return topi, tops, f.vocab
 
 
-def pair_scores(df, tags, texts, E, cfg, a, b):
-    """S for the book pairs (a[i], b[i]) (row indices), by the same formula as similarity()."""
+def pair_scores(df, tags, texts, E, cfg, a, b, parts=False):
+    """S for the book pairs (a[i], b[i]) (row indices), by the same formula as similarity().
+    With parts=True an (n, 5) array of the contributions (plot, genre, motif, era, author) instead."""
     f = _features(df, tags, texts, E, cfg)
     a, b = np.asarray(a, np.intp), np.asarray(b, np.intp)
     return _score(f, cfg, a, b, np.einsum("ij,ij->i", E[a], E[b]),
                   np.asarray(f.Xg[a].multiply(f.Xg[b]).sum(1)).ravel(),
-                  np.asarray(f.Xm[a].multiply(f.Xm[b]).sum(1)).ravel())
+                  np.asarray(f.Xm[a].multiply(f.Xm[b]).sum(1)).ravel(), parts)
+
+
+def split_weights(parts, total):
+    """(n, 5) contributions -> ints (x100) that add up to the int `total` (largest-remainder rounding)."""
+    x = np.maximum(parts, 0) * 100
+    out = np.floor(x).astype(int)
+    rem = np.clip(np.asarray(total) - out.sum(1), 0, x.shape[1])
+    frac = x - out
+    rank = np.argsort(np.argsort(-frac, axis=1, kind="stable"), axis=1)
+    return out + (rank < rem[:, None])
+
+
+def components(df, tags, texts, E, cfg, topi, tops, E_list, W):
+    """Five-part split (ints x100, adding up to the exported score) of every edge and of every top-similar entry.
+    Returns (edge parts (n_edges, 5), similar parts (N, top_similar, 5)). Only the exported pairs are recomputed."""
+    ea, eb = np.array(E_list, np.intp).T
+    K = cfg.top_similar; si = np.repeat(np.arange(len(topi)), K); sj = topi[:, :K].ravel()
+    P = pair_scores(df, tags, texts, E, cfg, np.r_[ea, si], np.r_[eb, sj], parts=True)
+    tot = np.r_[np.rint(np.asarray(W) * 100), np.rint(tops[:, :K].ravel() * 100)].astype(int)
+    out = split_weights(P, tot); n = len(ea)
+    return out[:n], out[n:].reshape(len(topi), K, 5)
 
 
 def build_graph(topi, tops, cfg):
@@ -311,8 +338,9 @@ def layout(g, cfg):
     return pos
 
 
-def export(path, df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg):
-    """Write data.json; the field order is documented in design/SCHEMA.md."""
+def export(path, df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg, comp=None):
+    """Write data.json; the field order is documented in design/SCHEMA.md. comp = components() output, optional."""
+    ecomp, scomp = comp if comp is not None else (None, None)
     tag_list = sorted(vocab, key=vocab.get); tmap = {t: i for i, t in enumerate(tag_list)}
     clusters = []
     for c, name in enumerate(m["names"]):
@@ -325,10 +353,12 @@ def export(path, df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg):
                       [tmap[t] for t in tags[i][:cfg.max_tags]], int(memb[i]), int(m["deg"][i]),
                       round(float(m["bridge"][i]), 2), round(float(m["btw"][i]), 3),
                       [round(float(v), 1) for v in pos[i]],
-                      [[int(j), int(round(float(s) * 100))] for j, s in zip(topi[i, :cfg.top_similar], tops[i, :cfg.top_similar])],
+                      [[int(j), int(round(float(s) * 100))] + ([] if scomp is None else scomp[i, r].tolist())
+                       for r, (j, s) in enumerate(zip(topi[i, :cfg.top_similar], tops[i, :cfg.top_similar]))],
                       int(df.Wikipedia_ID[i]), int(m["conf"][i])])
     payload = dict(schema=2, tags=tag_list, clusters=clusters, nodes=nodes,
-                   edges=[[int(a), int(b), int(round(w * 100))] for (a, b), w in zip(E_list, W)], stats=m["stats"])
+                   edges=[[int(a), int(b), int(round(w * 100))] + ([] if ecomp is None else ecomp[k].tolist())
+                          for k, ((a, b), w) in enumerate(zip(E_list, W))], stats=m["stats"])
     path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log("wrote", path, f"{path.stat().st_size/1e6:.1f} MB", m["stats"])
 
@@ -349,7 +379,8 @@ def main():
     memb, mod, ari, res, sweep = cluster(g, cfg)
     m = metrics(g, memb, mod, ari, tags, dom, cfg)
     pos = np.zeros((len(df), 3), np.float32) if args.no_layout else layout(g, cfg)
-    export(args.out / "data.json", df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg)
+    comp = components(df, tags, texts, E, cfg, topi, tops, E_list, W)
+    export(args.out / "data.json", df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg, comp)
     report = dict(stats=m["stats"], resolution=res, sweep=sweep, config=asdict(cfg), embedding=embed_info(len(df), cfg))
     (args.out / "metrics.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
 
