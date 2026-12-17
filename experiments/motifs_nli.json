@@ -1,0 +1,3 @@
+{"motif_method": "nli",
+ "motif_thresholds": {"coming-of-age": 0.5, "detective": 0.05, "revenge": 0.95, "haunted/horror": 0.8,
+                      "plague/apocalypse": 0.5, "quest": 0.95, "love": 0.5, "war/space": 0.95}}
