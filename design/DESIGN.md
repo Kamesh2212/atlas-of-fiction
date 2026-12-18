@@ -60,6 +60,7 @@ Published data is CC BY-SA 4.0 (inherited from Wikipedia via CMU), with attribut
   self-agreement). `tools/label.html`, a local-only page (gitignored output that contains summaries), shows two summaries
   and records a 1-5 rating. Labels are saved as `eval/pairs.json` (ids and ratings only; that file is committed).
   Spearman ρ is added to the report. **The labelling is done by the owner.**
+  For now `eval/pairs_ai.json`, rated by Claude, stands in and is marked "AI" in the report; `eval/pairs.json` replaces it.
 
 ## Phase 1: Similarity (T4-T7)
 - **T4 Whole-summary embeddings.** Compare (a) MiniLM with 256-token windows (stride 200), mean-pooled and

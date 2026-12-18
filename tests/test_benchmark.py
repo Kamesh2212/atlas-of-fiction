@@ -44,11 +44,13 @@ def test_spearman_for():
     records += [dict(r, a_wid=r["b_wid"], b_wid=r["a_wid"], repeat=True) for r in records[:5]]
     records.append(dict(a_wid=-1, b_wid=wid[0], rating=3, repeat=False))      # unknown book: not counted
 
-    real = benchmark.PAIRS
+    real = benchmark.PAIRS, benchmark.PAIRS_AI
     with tempfile.TemporaryDirectory() as tmp:
-        benchmark.PAIRS = Path(tmp) / "pairs.json"
+        benchmark.PAIRS, benchmark.PAIRS_AI = Path(tmp) / "pairs.json", Path(tmp) / "pairs_ai.json"
         try:
             assert benchmark.spearman_for(cfg) is None
+            benchmark.PAIRS_AI.write_text(json.dumps([dict(r, rating=-r["rating"]) for r in records]), encoding="utf-8")
+            ai = benchmark.spearman_for(cfg)                              # the stand-in, until a person has rated
             benchmark.PAIRS.write_text(json.dumps(records), encoding="utf-8")
             got = benchmark.spearman_for(cfg)
             benchmark.PAIRS.write_text(json.dumps([dict(records[0], summary="x")]), encoding="utf-8")
@@ -58,8 +60,9 @@ def test_spearman_for():
             except ValueError:
                 pass
         finally:
-            benchmark.PAIRS = real
-    assert got["n"] == 50 and abs(got["rho"] - 1) < 1e-9 and abs(got["self_agreement"] - 1) < 1e-9, got
+            benchmark.PAIRS, benchmark.PAIRS_AI = real
+    assert ai["raters"] == "AI" and abs(ai["rho"] + 1) < 1e-9, ai
+    assert got["raters"] == "human" and got["n"] == 50 and abs(got["rho"] - 1) < 1e-9 and abs(got["self_agreement"] - 1) < 1e-9, got
 
     # the pair scorer is the same formula as the block scorer behind the map
     topi, tops, _ = similarity(df, tags, texts, E, cfg)
@@ -70,9 +73,10 @@ def test_spearman_for():
 
 def test_committed_labels_are_clean():
     import benchmark
-    if benchmark.PAIRS.exists():
-        benchmark.load_pairs(benchmark.PAIRS)
-        print("OK eval/pairs.json has only the allowed fields")
+    for path in (benchmark.PAIRS, benchmark.PAIRS_AI):
+        if path.exists():
+            benchmark.load_pairs(path)
+            print(f"OK eval/{path.name} has only the allowed fields")
 
 
 if __name__ == "__main__":

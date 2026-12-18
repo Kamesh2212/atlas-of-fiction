@@ -1,6 +1,17 @@
-# Human similarity benchmark
+# Similarity benchmark
 
-About 200 book pairs rated by the project owner, scored by the Spearman correlation between the ratings and the
+> **Current status: AI ratings, not human ones.** `eval/pairs_ai.json` holds 200 ratings made by Claude (Opus 5.5,
+> December 2026), a stand-in until the project owner rates the pairs. Do not report them as human judgements.
+>
+> - Claude rated from the two titles and summaries with the guide below, without seeing S or the stratum. Summaries over
+>   170 words were cut to the first 115 and last 50.
+> - The 20 repeats were not rated, so there is no self-agreement figure.
+> - Claude knows many of these books and authors, and it is a language model, like the embeddings being scored, so it
+>   may agree with them more than a reader would.
+>
+> `eval/pairs.json` (human ratings) takes over automatically as soon as it exists.
+
+The goal is about 200 book pairs rated by the project owner, scored by the Spearman correlation between the ratings and the
 similarity score S (design decision D5). Labelling takes 1-2 hours and can be done in several sittings.
 
 ## Steps

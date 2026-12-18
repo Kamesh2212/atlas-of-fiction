@@ -30,7 +30,7 @@ COLUMNS = [
     ("purity", "purity", "mean share of a cluster's books with its commonest genre. **Circular** (marked †) wherever genre is in the score."),
     ("overlap10", "overlap@10", "share of each book's 10 nearest neighbours also found by the defaults (1 = map unchanged); distance moved, not quality."),
     ("author_recall10", "author recall@10", "share of an author's other books (out of at most 10) in a book's top 10, scored with the author bonus off; higher is better, a weak proxy."),
-    ("benchmark_rho", "benchmark ρ", "Spearman correlation with human ratings (`eval/pairs.json`); higher is better; n/a until labelled."),
+    ("benchmark_rho", "benchmark ρ", "Spearman correlation with the pair ratings; higher is better. \"AI\" means rated by Claude (`eval/pairs_ai.json`), not by a person; n/a without ratings."),
 ]
 
 
@@ -102,7 +102,8 @@ def main():
                              purity_circular=genre_in_score, overlap10=round(overlap(near, base), 3),
                              author_recall10=round(recall, 3), author_recall_books=n_recall,
                              benchmark_rho=round(bench["rho"], 3) if bench else None,
-                             benchmark_n=bench["n"] if bench else None)
+                             benchmark_n=bench["n"] if bench else None,
+                             benchmark_raters=bench["raters"] if bench else None)
     write(results)
 
 
@@ -111,7 +112,7 @@ def cell(key, r):
     if v is None:
         return "n/a"
     if key == "benchmark_rho":
-        return f"{v:.3f} (n={r['benchmark_n']})"
+        return f"{v:.3f} (n={r['benchmark_n']}, {r['benchmark_raters']})"
     if key == "purity":
         return f"{v:.3f}" + (" †" if r["purity_circular"] else "")
     if key == "resolution":
