@@ -11,8 +11,9 @@
   "overlap10": 1.0,
   "author_recall10": 0.3,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.721,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "consensus": {
   "books": 8243,
@@ -26,8 +27,9 @@
   "overlap10": 1.0,
   "author_recall10": 0.3,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.721,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "emb_bgem3": {
   "books": 8243,
@@ -41,8 +43,9 @@
   "overlap10": 0.304,
   "author_recall10": 0.344,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.695,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "emb_minilm_chunked": {
   "books": 8243,
@@ -56,8 +59,9 @@
   "overlap10": 0.46,
   "author_recall10": 0.317,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.699,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "era_kernel_15": {
   "books": 8243,
@@ -71,8 +75,9 @@
   "overlap10": 0.918,
   "author_recall10": 0.3,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.72,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "era_kernel_25": {
   "books": 8243,
@@ -86,8 +91,9 @@
   "overlap10": 0.902,
   "author_recall10": 0.301,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.722,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "era_kernel_8": {
   "books": 8243,
@@ -101,8 +107,9 @@
   "overlap10": 0.916,
   "author_recall10": 0.298,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.72,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "motifs_nli": {
   "books": 8243,
@@ -116,8 +123,9 @@
   "overlap10": 0.831,
   "author_recall10": 0.3,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.728,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "no_author": {
   "books": 8243,
@@ -131,8 +139,9 @@
   "overlap10": 0.948,
   "author_recall10": 0.3,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.713,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "no_era": {
   "books": 8243,
@@ -146,8 +155,9 @@
   "overlap10": 0.846,
   "author_recall10": 0.286,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.717,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "no_genre": {
   "books": 8243,
@@ -161,8 +171,9 @@
   "overlap10": 0.511,
   "author_recall10": 0.234,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.648,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "no_motif": {
   "books": 8243,
@@ -176,8 +187,9 @@
   "overlap10": 0.871,
   "author_recall10": 0.302,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.719,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  },
  "plot_only": {
   "books": 8243,
@@ -191,7 +203,8 @@
   "overlap10": 0.407,
   "author_recall10": 0.224,
   "author_recall_books": 6421,
-  "benchmark_rho": null,
-  "benchmark_n": null
+  "benchmark_rho": 0.621,
+  "benchmark_n": 200,
+  "benchmark_raters": "AI"
  }
 }
