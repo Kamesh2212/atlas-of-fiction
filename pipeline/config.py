@@ -80,12 +80,15 @@ class Config:
     min_big_clusters: int = 8
     max_top_share: float = 0.12         # largest cluster holds at most this share of books
     ari_seeds: int = 5                  # seeds 0..n-1 for the stability score
-    consensus: bool = False             # final partition = Leiden on the co-assignment weights of many runs
-    consensus_runs: int = 20            # Leiden runs behind one consensus partition
+    consensus: bool = True              # final partition = Leiden on the co-assignment weights of many runs
+    consensus_runs: int = 50            # Leiden runs behind one consensus partition
     consensus_checks: int = 5           # independent consensus partitions compared for consensus_ari
-    # metrics
-    name_terms: int = 2                 # genre tags in a cluster name
-    name_min_count: int = 3             # books in the cluster a tag needs to name it
+    # sub-communities and names (pipeline/communities.py)
+    sub_split: int = 300                # communities with more books than this are split
+    sub_min: int = 15                   # smallest sub-community; smaller ones are merged
+    name_words: int = 3                 # summary terms in a community name
+    name_terms: int = 2                 # genre tags in the plain names (evaluate.py, and pairs of books)
+    name_min_count: int = 3             # books in the community a tag needs to name it
     generic_tags: list = field(default_factory=lambda: ["fiction", "novel", "speculative fiction", "children's literature"])
     # layout
     layout_seed: int = 42

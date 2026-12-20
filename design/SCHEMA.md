@@ -32,20 +32,27 @@ times 100, rounded to an integer. It is usually 0-100 and can exceed 100 by up t
 | 9 | similar | int[][] | The 5 most similar books as `[row index, score, plot, genre, motif, era, author]`, best first. They need not be linked by an edge. The last five are the parts of the score (see below); absent in older files, then the entry is `[row index, score]`. |
 | 10 | wid | int | CMU `Wikipedia_ID`: the stable book id. Use it in exports and links; row indices change between builds. |
 | 11 | conf | int | 0-100: how reliably the book lands in this cluster across Leiden runs (see below). |
+| 12 | sub | int | Sub-community `id` inside its cluster (0 = largest), -1 if the cluster is not split. Absent in older files. |
 
 `conf` is the share of runs that put the book in the run community that best overlaps (Jaccard index) its cluster.
-With `consensus` off the runs are the `ari_seeds` reruns, so by default it takes only the values 0, 20, ..., 100.
-With `consensus` on they are the `consensus_runs` runs behind the partition (steps of 5 by default).
+With `consensus` on (the default) the runs are the `consensus_runs` runs behind the partition (steps of 2 by default).
+With `consensus` off they are the `ari_seeds` reruns, so it takes only the values 0, 20, ..., 100.
 
-## Consensus clustering (`consensus: true`, off by default)
+## Consensus clustering (`consensus: true`, the default since T9)
 1. The resolution sweep runs as usual and picks the resolution.
 2. Leiden runs `consensus_runs` times at that resolution with different seeds.
 3. Each existing edge is re-weighted by the share of those runs that put its two books together.
 4. Leiden runs once on that graph, at the same resolution, giving the clusters. The sweep is not repeated on the
    consensus graph, so `max_top_share` is not re-enforced; the build log says if the largest cluster exceeds it.
 
-Stability (`consensus_ari`, 2026-12): the default 20 runs give 0.84, just under the 0.85 target (0.836-0.848 over
-three sets of seed blocks); 50 runs give 0.878 (0.850-0.878). `experiments/consensus.json` uses 50.
+Stability (`consensus_ari`, 2026-12): 0.936 on the live map with the default 50 runs; the target is 0.85.
+(On the pre-T7 similarity it was 0.84 with 20 runs and 0.88 with 50.) `experiments/no_consensus.json` turns it off.
+
+## Sub-communities
+Every cluster with more than `sub_split` (300) books is clustered again on its own subgraph, at the resolution with the best
+modularity there, by the same consensus method. Parts under `sub_min` (15) books join the part they are linked to most.
+They are less certain than the clusters: splits built from different seeds agree with a mean ARI of 0.79 (0.72-0.90 per
+cluster; 0.58 without consensus). `conf` is about the cluster, not the sub-community.
 
 `edges` in `data.json` keep the similarity scores, and `modularity` is still computed on them.
 
@@ -72,10 +79,12 @@ Edges are sorted by `(a, b)`: all mutual 10-nearest-neighbour pairs plus each bo
 | Key | Type | Meaning |
 |---|---|---|
 | `id` | int | Same as its index; 0 is the largest cluster. |
-| `name` | string | Up to two distinctive genre tags, or `"mixed"`. |
+| `name` | string | `"genre tag · term, term, term"`: the most distinctive genre tag and up to 3 nouns that set the plot summaries of its books apart (class-based TF-IDF, no proper names). Under 10 books: up to two genre tags, or `"mixed"`. `pipeline/cluster_names.json` can override it. |
 | `size` | int | Number of books. |
 | `c` | float[3] | Centre: median of member positions (`build_big.py`) or sphere centre (`relayout.py`). |
 | `r` | float | Sphere radius. Only in files written by `relayout.py`. |
+| `central` | int | `wid` of its most central book (highest summed edge weight inside the cluster); the key in `cluster_names.json`. |
+| `subs` | object[] | Only on split clusters, largest first: `{id, name, size, c, central}` with the same meanings. Names are relative to the cluster; the genre tag is left out if no tag sets the part apart. The key in `cluster_names.json` is `sub:<central>`. |
 
 ## `stats`
 | Key | Type | Meaning |

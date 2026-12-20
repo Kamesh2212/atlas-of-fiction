@@ -15,6 +15,7 @@ from sklearn.metrics import adjusted_rand_score
 
 HERE = Path(__file__).resolve().parent; REPO = HERE.parent
 sys.path.insert(0, str(HERE))
+import communities
 from config import Config, load_config
 from motifs import motif_tags
 from taxonomy import (parse_genres_cell, extract_tags, clean_text, classify_genres, hier_lc,
@@ -354,9 +355,16 @@ def export(path, df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg, comp
     ecomp, scomp = comp if comp is not None else (None, None)
     tag_list = sorted(vocab, key=vocab.get); tmap = {t: i for i, t in enumerate(tag_list)}
     clusters = []
+    centre = lambda idx: [round(float(v), 1) for v in np.median(pos[idx], 0)]
+    sub = m.get("sub")                  # sub-communities and central books: only with communities.name_all()
     for c, name in enumerate(m["names"]):
         idx = np.where(memb == c)[0]
-        clusters.append(dict(id=c, name=name, size=int(len(idx)), c=[round(float(v), 1) for v in np.median(pos[idx], 0)]))
+        clusters.append(dict(id=c, name=name, size=int(len(idx)), c=centre(idx)))
+        if sub is not None:
+            clusters[c]["central"] = m["central"][c]
+            if c in m["subs"]:
+                clusters[c]["subs"] = [dict(id=s, name=p["name"], size=p["size"], c=centre(idx[sub[idx] == s]), central=p["central"])
+                                       for s, p in enumerate(m["subs"][c])]
     nodes = []
     for i in range(len(df)):
         yr = 0 if pd.isna(df.year[i]) else int(df.year[i])
@@ -366,7 +374,7 @@ def export(path, df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg, comp
                       [round(float(v), 1) for v in pos[i]],
                       [[int(j), int(round(float(s) * 100))] + ([] if scomp is None else scomp[i, r].tolist())
                        for r, (j, s) in enumerate(zip(topi[i, :cfg.top_similar], tops[i, :cfg.top_similar]))],
-                      int(df.Wikipedia_ID[i]), int(m["conf"][i])])
+                      int(df.Wikipedia_ID[i]), int(m["conf"][i])] + ([] if sub is None else [int(sub[i])]))
     payload = dict(schema=2, tags=tag_list, clusters=clusters, nodes=nodes,
                    edges=[[int(a), int(b), int(round(w * 100))] + ([] if ecomp is None else ecomp[k].tolist())
                           for k, ((a, b), w) in enumerate(zip(E_list, W))], stats=m["stats"])
@@ -389,6 +397,10 @@ def main():
     g, E_list, W = build_graph(topi, tops, cfg)
     memb, mod, ari, res, sweep = cluster(g, cfg)
     m = metrics(g, memb, mod, ari, tags, dom, cfg)
+    sub, quality = communities.split(g, memb, cfg, _consensus if cfg.consensus else None)
+    top, subs = communities.name_all(g, memb, sub, tags, texts, df.ak.to_numpy().astype(str), df.Wikipedia_ID.to_numpy(), cfg)
+    m.update(names=[t["name"] for t in top], central=[t["central"] for t in top], sub=sub, subs=subs)
+    log("split", len(subs), "communities into", sum(map(len, subs.values())), "parts; modularity inside each", quality)
     pos = np.zeros((len(df), 3), np.float32) if args.no_layout else layout(g, cfg)
     comp = components(df, tags, texts, E, cfg, topi, tops, E_list, W)
     export(args.out / "data.json", df, tags, vocab, topi, tops, E_list, W, memb, m, pos, cfg, comp)

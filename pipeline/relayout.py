@@ -2,8 +2,8 @@
 by a meta-graph force layout + overlap resolution, nodes are laid out (DrL/FR) inside their sphere.
 Step 2. Reads build/data.json (graph + communities), writes docs/data.json (the live site's data) with new positions.
 Run from the repo root: python pipeline/relayout.py [--in build/data.json] [--out docs/data.json]
-Only positions and cluster radii change; every other field is passed through."""
-import argparse, json
+Only positions, centres and cluster radii change; every other field is passed through."""
+import argparse, json, random
 from pathlib import Path
 import numpy as np, igraph as ig
 
@@ -17,7 +17,7 @@ D = json.loads(SRC.read_text(encoding="utf-8"))
 N, K = len(D["nodes"]), len(D["clusters"])
 cl = np.array([n[4] for n in D["nodes"]])
 E = np.array([[a, b, w / 100] for a, b, w, *_ in D["edges"]])
-rng = np.random.default_rng(3)
+rng = np.random.default_rng(3); ig.set_random_number_generator(random.Random(3))      # same input, same layout
 
 # ---- inside each community ----
 radius = np.array([19 * (cl == c).sum() ** (1 / 3) + 10 for c in range(K)])
@@ -66,6 +66,9 @@ print("extent", round(float(np.linalg.norm(C, axis=1).max())), "overlaps left:",
 pos = local + C[cl]
 for i, n in enumerate(D["nodes"]): n[8] = [round(float(v), 1) for v in pos[i]]
 for c in range(K): D["clusters"][c]["c"] = [round(float(v), 1) for v in C[c]]; D["clusters"][c]["r"] = round(float(radius[c]), 1)
+for c, d in enumerate(D["clusters"]):
+    for s in d.get("subs", []):
+        s["c"] = [round(float(v), 1) for v in np.median(pos[[i for i in np.where(cl == c)[0] if D["nodes"][i][12] == s["id"]]], 0)]
 DST.parent.mkdir(parents=True, exist_ok=True)
 DST.write_text(json.dumps(D, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print("wrote", DST, f"{DST.stat().st_size/1e6:.2f} MB")

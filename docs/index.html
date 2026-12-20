@@ -99,7 +99,7 @@ body.embed h1{max-width:calc(100% - 200px)}
 <script src="https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://unpkg.com/three-spritetext@1.8.2/dist/three-spritetext.min.js"></script>
 <script>
-const DATA_VERSION = '2026-12-19b'; // bump on every data.json change to defeat browser caching
+const DATA_VERSION = '2026-12-20c'; // bump on every data.json change to defeat browser caching
 (async () => {
 const PAL = ["#4db3ff","#ff8a3d","#2ee6a6","#ff7ac6","#ffc83d","#8fd8ff","#b57cff","#d6a46a","#a9b3c4","#ff5c70","#9be564","#f5e960"];
 const cHex = c => c < PAL.length ? PAL[c] : '#' + new THREE.Color().setHSL((c * .618) % 1, .62, .62).getHexString();
@@ -164,7 +164,7 @@ scene.add(lines);
 // captions (big communities) and hub labels
 const caps = [];
 clusters.filter(c => c.size >= 60).slice(0, 24).forEach(c => {
-  const t = new SpriteText(c.name.toUpperCase(), 7 + Math.sqrt(c.size) * .4, cHex(c.id)); t.fontFace = 'Georgia, serif'; t.fontWeight = '600';
+  const t = new SpriteText(c.name.toUpperCase().replace(' · ', '\n'), 7 + Math.sqrt(c.size) * .4, cHex(c.id)); t.fontFace = 'Georgia, serif'; t.fontWeight = '600';
   t.material.depthWrite = false; t.material.transparent = true; t.position.set(c.c[0], c.c[1] + 30 + Math.sqrt(c.size) * .6, c.c[2]); t.__c = c.id; scene.add(t); caps.push(t);
 });
 const hubIdx = [...T.keys()].sort((a, b) => T[b].deg + T[b].bt * 50 - T[a].deg - T[a].bt * 50).slice(0, 90);
@@ -315,6 +315,10 @@ lg.querySelectorAll('[data-s]').forEach(e => e.onclick = () => {
   const key = e.dataset.s === subKey ? null : e.dataset.s, c = +e.dataset.s.split(':')[0];
   if (key && hidden.delete(c)) lg.querySelector(`[data-c="${c}"]`).classList.remove('off');
   clearPath(); setSel(-1); document.getElementById('card').style.display = 'none'; setSub(key); style(); syncUrl();
+  if (key) {
+    const c0 = new THREE.Vector3(...clusters[c].subs.find(u => u.id === +key.split(':')[1]).c), r = [...subSet].map(i => c0.distanceTo(new THREE.Vector3(...T[i].p))).sort((a, b) => a - b);
+    flyTo(c0, Math.max(120, r[Math.floor(r.length * .9)] * 2.4));
+  }
 });
 
 // ---------- filters and bridges ----------

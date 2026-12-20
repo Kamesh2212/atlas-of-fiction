@@ -43,6 +43,8 @@ pipeline/      Python code that builds docs/data.json
   build_big.py step 1: similarity, graph, Leiden communities -> build/data.json
   relayout.py  step 2: community-first 3D layout -> docs/data.json
   config.py    every tunable of step 1
+  communities.py  sub-communities and community names
+  cluster_names.json  your own community names (see below)
   tune.py      the weight grid behind the defaults -> eval/grid.json
   taxonomy.py  genre hierarchy and text helpers from the original Maps_of_Fiction pipeline
 data/          the source dataset goes here (not committed, see data/README.md)
@@ -58,17 +60,24 @@ python pipeline/relayout.py
 and writes `metrics.json` next to `data.json`. The file format is in [`design/SCHEMA.md`](design/SCHEMA.md).
 Put `fiction_only_books.csv` in `data/` first. The first run encodes all summaries (about 40 minutes on a small GPU,
 an estimated 7 hours on a CPU; the older, faster MiniLM setup is `--config experiments/pre_t7.json`) and caches the embeddings in `pipeline/cache/`; later runs reuse them.
-The `build_big.py` layout is seeded; `relayout.py` still arranges books inside a community at random,
-so each rebuild of `docs/data.json` looks a little different. The communities and statistics stay the same.
+Both steps are seeded, so the same input gives the same map on the same machine and library versions.
 After a rebuild, bump `DATA_VERSION` in `docs/index.html` so visitors don't get a cached old `data.json`.
+
+### Naming a community
+Names are generated. To set your own, look up the community's key in [`eval/community_names.md`](eval/community_names.md) and add it to
+`pipeline/cluster_names.json`, e.g. `{"1014591": "Space opera", "sub:1585323": "Colony worlds"}` (`sub:` for a sub-community), then rebuild.
+Keys are the community's most central book, so a name survives rebuilds while that book stays the most central one.
 
 ## How the map is built
 1. Whole plot summaries are embedded with `BAAI/bge-m3` (up to 8,192 tokens each).
 2. Similarity = about 60% embedding cosine and 40% tags and dates, plus a small same-author bonus. The 40% is itself 80% IDF-weighted genre-tag cosine, 10% narrative-motif overlap and 10% publication-era match.
    The weights came from a 60-config grid scored on 200 book pairs rated by an AI (Claude), not by people. No config was clearly better than the old weights on those ratings; this one was picked from the ties because its communities are stable and it finds books by the same author best ([`eval/REPORT.md`](eval/REPORT.md)).
 3. The graph keeps mutual 10-nearest-neighbour edges plus each book's best neighbour (20,276 edges, no isolated books).
-4. Communities come from Leiden (modularity 0.91, 93 communities; stability ARI 0.82 over 5 seeds).
-5. Each community is laid out inside its own sphere, and the spheres are packed by a force layout; rendered with three.js.
+4. Communities come from consensus clustering: 50 Leiden runs vote on which books belong together (modularity 0.91, 102 communities).
+   Repeating the whole vote with other seeds gives almost the same communities (ARI 0.94). The 10 communities over 300 books are split
+   again the same way into 144 sub-communities, which are less certain (ARI 0.79).
+5. Names combine the most distinctive genre tag with words that set the community's plot summaries apart. They are hints, not definitions.
+6. Each community is laid out inside its own sphere, and the spheres are packed by a force layout; rendered with three.js.
 
 Only titles, authors, years, genre tags, community labels and similarity scores are published; plot summaries are not.
 

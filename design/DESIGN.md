@@ -85,6 +85,8 @@ Published data is CC BY-SA 4.0 (inherited from Wikipedia via CMU), with attribut
   Append `sub` to each node and add `subs: [{id, name, size}]` to each cluster. Names come from c-TF-IDF on summaries
   (unigrams and bigrams, English stop words, top 3 terms) combined with the top genre tag. `pipeline/cluster_names.json` lets the owner override a
   name, keyed by the community's most central book `wid`, so overrides survive rebuilds. Refreshes the live map (after T7 and T8).
+  Outcome (2026-12): consensus on with 50 runs; 102 communities, 10 of them split into 144 parts, also by consensus, because plain Leiden
+  splits were unstable (ARI 0.58, now 0.79). Terms are nouns only, without proper names, used by at least 3 authors.
 
 ## Phase 3: Viewer (T10-T12)
 - **T10 Explain connections.** The pipeline appends five components (plot, genre, motif, era, author; ints out of 100 that add up to the
