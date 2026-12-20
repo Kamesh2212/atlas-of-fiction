@@ -37,20 +37,20 @@ class Config:
     min_words: int = 25                 # shorter summaries are dropped
     max_chars: int = 3000               # summary characters passed to the motif step, and to the embedding in truncate mode
     # embed
-    model: str = "all-MiniLM-L6-v2"
-    batch_size: int = 64
-    embed_mode: str = "truncate"        # "truncate": one pass, the model cuts at its token limit;
+    model: str = "BAAI/bge-m3"
+    batch_size: int = 2                 # long windows; MiniLM is fine with 64
+    embed_mode: str = "chunked"         # "truncate": one pass, the model cuts at its token limit;
                                         # "chunked": the whole summary (max_chars ignored) in windows, mean-pooled
-    embed_window: int = 256             # chunked: tokens per window, special tokens included (capped at the model's limit)
-    embed_stride: int = 200             # chunked: tokens from one window start to the next
+    embed_window: int = 8192            # chunked: tokens per window, special tokens included (capped at the model's limit)
+    embed_stride: int = 8190            # chunked: tokens from one window start to the next
     # similarity: S = a*cos + (1-a)*(genre + motif + era) + author_bonus
-    a_default: float = 0.70             # weight of the text cosine
+    a_default: float = 0.60             # weight of the text cosine (a-values and weights tuned in T7, see eval/REPORT.md)
     a_short: float = 0.62               # ... for summaries under short_words words
-    a_no_tags: float = 0.92             # ... for books without genre tags
+    a_no_tags: float = 0.92             # ... for books without genre tags (none in this dataset)
     short_words: int = 80
-    genre_weight: float = 0.65
-    motif_weight: float = 0.20
-    era_weight: float = 0.15
+    genre_weight: float = 0.80
+    motif_weight: float = 0.10
+    era_weight: float = 0.10
     era_mode: str = "bins"              # "bins": 1 if same entry in `eras`; "kernel": exp(-(year gap / era_sigma)^2), 0 if a year is missing
     era_sigma: float = 15.0             # kernel: year gap (years) at which the era term has fallen to 1/e
     author_bonus: float = 0.06

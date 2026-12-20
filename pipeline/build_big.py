@@ -126,6 +126,13 @@ def embed(texts, cfg):
     return E
 
 
+def plot_weight(df, tags, cfg):
+    """a per book: the share of the score that comes from the plot text."""
+    ntag = np.array([len(t) for t in tags])
+    return np.where(ntag == 0, cfg.a_no_tags,
+                    np.where(df.wc.values < cfg.short_words, cfg.a_short, cfg.a_default)).astype(np.float32)
+
+
 def _features(df, tags, texts, E, cfg):
     """Per-book signals used by the similarity score, and the cosine rescale range."""
     N = len(df)
@@ -141,16 +148,15 @@ def _features(df, tags, texts, E, cfg):
     yr = pd.to_numeric(df.year, errors="coerce").to_numpy(np.float32)
     yr[yr <= 0] = np.nan                       # year 0 / NaN = missing
     auth = df.ak.values
-    ntag = np.array([len(t) for t in tags])
-    a_item = np.where(ntag == 0, cfg.a_no_tags,
-                      np.where(df.wc.values < cfg.short_words, cfg.a_short, cfg.a_default)).astype(np.float32)
 
     # cosine rescale from a random sample (robust to near-duplicate outliers)
     rng = np.random.default_rng(cfg.cos_seed)
     ii, jj = rng.integers(0, N, cfg.cos_samples), rng.integers(0, N, cfg.cos_samples)
-    smp = np.einsum("ij,ij->i", E[ii], E[jj])[ii != jj]; lo, hi = np.percentile(smp, cfg.cos_percentiles)
+    smp = np.concatenate([np.einsum("ij,ij->i", E[i], E[j])           # in parts: E[ii] at once can take 12 GB
+                          for i, j in zip(np.array_split(ii, 30), np.array_split(jj, 30))])[ii != jj]
+    lo, hi = np.percentile(smp, cfg.cos_percentiles)
     log("cos range", round(lo, 3), round(hi, 3))
-    return SimpleNamespace(N=N, vocab=vocab, Xg=Xg, Xm=Xm, msz=msz, era=era, year=yr, auth=auth, a_item=a_item, lo=lo, hi=hi)
+    return SimpleNamespace(N=N, vocab=vocab, Xg=Xg, Xm=Xm, msz=msz, era=era, year=yr, auth=auth, a_item=plot_weight(df, tags, cfg), lo=lo, hi=hi)
 
 
 def _score(f, cfg, a, b, cos, G, inter, parts=False):
@@ -173,9 +179,9 @@ def _score(f, cfg, a, b, cos, G, inter, parts=False):
     return ap * cos + (1 - ap) * Jf + bonus
 
 
-def similarity(df, tags, texts, E, cfg):
-    """Top k_neigh neighbours and scores per book; also the genre-tag vocabulary."""
-    f = _features(df, tags, texts, E, cfg)
+def similarity(df, tags, texts, E, cfg, f=None):
+    """Top k_neigh neighbours and scores per book; also the genre-tag vocabulary. f: _features() output, if at hand."""
+    f = f or _features(df, tags, texts, E, cfg)
     N, K = f.N, cfg.k_neigh
     topi = np.zeros((N, K), np.int32); tops = np.zeros((N, K), np.float32)
     for s in range(0, N, cfg.block):
@@ -190,10 +196,10 @@ def similarity(df, tags, texts, E, cfg):
     return topi, tops, f.vocab
 
 
-def pair_scores(df, tags, texts, E, cfg, a, b, parts=False):
+def pair_scores(df, tags, texts, E, cfg, a, b, parts=False, f=None):
     """S for the book pairs (a[i], b[i]) (row indices), by the same formula as similarity().
     With parts=True an (n, 5) array of the contributions (plot, genre, motif, era, author) instead."""
-    f = _features(df, tags, texts, E, cfg)
+    f = f or _features(df, tags, texts, E, cfg)
     a, b = np.asarray(a, np.intp), np.asarray(b, np.intp)
     return _score(f, cfg, a, b, np.einsum("ij,ij->i", E[a], E[b]),
                   np.asarray(f.Xg[a].multiply(f.Xg[b]).sum(1)).ravel(),

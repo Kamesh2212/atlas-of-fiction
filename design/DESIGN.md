@@ -11,7 +11,7 @@ Each ticket links back to a section here. Change this file in the same PR when a
 
 Non-goals: a hosted server API (only if a real user needs server-side search), publishing plot summaries, any paid LLM dependency in the pipeline.
 
-## Current state (baseline to beat)
+## State before T7 (the baseline it had to beat; kept in `experiments/pre_t7.json`)
 - `pipeline/build_big.py`: one flat script. MiniLM embedding of the first ~256 tokens; similarity
   `S = a·cos + (1-a)·(0.65·genre + 0.20·motif + 0.15·era) + 0.06·same_author`, a = 0.62 / 0.70 / 0.92;
   mutual-10-NN + best-neighbour graph; Leiden RB, resolution swept and capped so the largest cluster holds at most 12% of books.
@@ -73,6 +73,8 @@ Published data is CC BY-SA 4.0 (inherited from Wikipedia via CMU), with attribut
 - **T7 Retune and refresh the live map.** Use the T2 harness to pick a-values and genre/motif/era weights with the new
   signals (a small grid, scored on the benchmark first). Freeze the result as the new config defaults. Refreshes the live map.
   Updates the README numbers.
+  Outcome (2026-12): a_default 0.60, weights 0.80 / 0.10 / 0.10, bge-m3 embeddings; motif and era settings unchanged. No config clearly
+  beat the old defaults on the AI ratings; this one was picked from the ties for author recall and stability under consensus clustering (`eval/REPORT.md`), and the owner accepted the slower encode. Rerun `pipeline/tune.py` once human ratings exist.
 
 ## Phase 2: Clusters (T8-T9)
 - **T8 Consensus clustering and confidence.** Run Leiden 20 times (different seeds) at the chosen resolution and set each edge's weight

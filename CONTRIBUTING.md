@@ -11,8 +11,9 @@ Work is planned in `design/DESIGN.md` and tracked as GitHub issues labelled `roa
 6. Fill in the PR checklist below. The reviewer reads the diff, reruns the checks and either approves or requests changes.
 
 ## Rules
-- **Defaults reproduce the live map.** Until T7 freezes new defaults, `python pipeline/build_big.py` with no config must still give
-  20,299 edges, 67 clusters, modularity 0.836, ARI 0.676, purity 0.799. Changes in behaviour go behind config fields.
+- **Defaults reproduce the live map.** `python pipeline/build_big.py` with no config must give 20,276 edges, 93 clusters,
+  modularity 0.913, ARI 0.820, purity 0.893 (frozen by T7). Changes in behaviour go behind config fields.
+  The defaults before T7 are kept in `experiments/pre_t7.json` (20,299 edges, 67 clusters, modularity 0.836, ARI 0.676, purity 0.799).
 - **`docs/data.json` is written only by tickets that say "refreshes the live map"** (and those bump `DATA_VERSION` in `docs/index.html`).
   Everything else writes to `build/`.
 - **Schema:** append fields to node/edge arrays, never insert or reorder; update `design/SCHEMA.md`; the viewer must

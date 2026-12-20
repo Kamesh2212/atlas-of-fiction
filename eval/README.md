@@ -31,7 +31,7 @@ opening the page. Export now and then as a backup. Do not rerun step 1 with a ch
 have started, because a new set of pairs starts from zero.
 
 ## How the pairs are spread
-Score S under the default config, 40 pairs per stratum (repeats not counted). The page does not show the stratum or S.
+Score S under the pre-T7 defaults (`experiments/pre_t7.json`, which `sample_pairs.py` still uses so that the set stays the same), 40 pairs per stratum (repeats not counted). The page does not show the stratum or S.
 
 | Stratum | What it is | S min | S mean | S max |
 |---|---|---|---|---|

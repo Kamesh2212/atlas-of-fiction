@@ -99,7 +99,7 @@ body.embed h1{max-width:calc(100% - 200px)}
 <script src="https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://unpkg.com/three-spritetext@1.8.2/dist/three-spritetext.min.js"></script>
 <script>
-const DATA_VERSION = '2026-12-15b'; // bump on every data.json change to defeat browser caching
+const DATA_VERSION = '2026-12-19b'; // bump on every data.json change to defeat browser caching
 (async () => {
 const PAL = ["#4db3ff","#ff8a3d","#2ee6a6","#ff7ac6","#ffc83d","#8fd8ff","#b57cff","#d6a46a","#a9b3c4","#ff5c70","#9be564","#f5e960"];
 const cHex = c => c < PAL.length ? PAL[c] : '#' + new THREE.Color().setHSL((c * .618) % 1, .62, .62).getHexString();

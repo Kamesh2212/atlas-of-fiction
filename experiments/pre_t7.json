@@ -1,0 +1,4 @@
+{"a_default": 0.70, "a_short": 0.62, "a_no_tags": 0.92,
+ "genre_weight": 0.65, "motif_weight": 0.20, "era_weight": 0.15, "author_bonus": 0.06,
+ "model": "all-MiniLM-L6-v2", "embed_mode": "truncate", "embed_window": 256, "embed_stride": 200, "batch_size": 64,
+ "motif_method": "regex", "era_mode": "bins"}

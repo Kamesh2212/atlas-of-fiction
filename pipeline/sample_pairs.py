@@ -5,7 +5,7 @@ import hashlib, html, json
 import numpy as np
 
 from build_big import REPO, load, embed, similarity, pair_scores, build_graph, cluster, log
-from config import Config
+from config import load_config
 
 OUT = REPO / "build" / "label" / "pairs_todo.json"
 SEED = 20261216
@@ -81,7 +81,7 @@ def order_pairs(strata, rng):
 
 
 def main():
-    cfg = Config()     # pairs are stratified over the current (default) score
+    cfg = load_config(REPO / "experiments" / "pre_t7.json")   # the defaults when the benchmark was drawn; keeps the set unchanged
     df, tags, _, texts = load(cfg)
     E = embed(texts, cfg)
     topi, tops, _ = similarity(df, tags, texts, E, cfg)
