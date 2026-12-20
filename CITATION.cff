@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite it as below."
+title: "Atlas of Fiction: a similarity map of 8,243 novels"
+type: dataset
+authors:
+  # TODO (owner): your name, affiliation and, if you have one, orcid: "https://orcid.org/..."
+  - family-names: "TODO"
+    given-names: "TODO"
+    affiliation: "TODO"
+repository-code: "https://github.com/Kamesh2212/atlas-of-fiction"
+url: "https://kamesh2212.github.io/atlas-of-fiction/"
+# TODO (owner): after linking the repo on zenodo.org and publishing release data-v1, add: doi: "10.5281/zenodo...."
+# TODO (owner): set this to the day the release is published: date-released: "YYYY-MM-DD"
+version: "data-v1"
+license: CC-BY-SA-4.0
+keywords:
+  - fiction
+  - digital humanities
+  - book similarity
+  - network analysis
+references:
+  - type: dataset
+    title: "CMU Book Summary Dataset"
+    authors:
+      - family-names: Bamman
+        given-names: David
+      - family-names: Smith
+        given-names: Noah A.
+    year: 2013
+    url: "https://www.cs.cmu.edu/~dbamman/booksummaries.html"

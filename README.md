@@ -26,6 +26,21 @@ Books are addressed by their CMU Wikipedia id (`wid`, the last field of each nod
 The address bar updates as you pick books or find a link, so you can copy it to share.
 These parameters need a `data.json` with `"schema": 2`; with an older file they are ignored.
 
+## Use the data
+The map is available as CSV files: books with their communities and positions, similarity links with their five parts,
+communities and genre tags. Until the first data release is published, build them from this repo (no source dataset needed):
+```
+python pipeline/export.py
+```
+This writes `dist/` (start with `dist/SCHEMA.md`, which describes every column) and a zip of it in `build/`.
+```python
+import pandas as pd
+books, edges = pd.read_csv("dist/books.csv"), pd.read_csv("dist/edges.csv")
+links = edges.merge(books, left_on="source_wid", right_on="wid")
+```
+The data is licensed CC BY-SA 4.0, because it derives from Wikipedia: credit the Atlas of Fiction and the CMU Book Summary Dataset,
+and share adaptations under the same licence. To cite it, see [`CITATION.cff`](CITATION.cff).
+
 ## Embed
 Add `embed=1` to hide the search panel, legend and hint; a small "Open full map" link leads to the full page.
 It combines with `book` and `path`.
@@ -42,6 +57,7 @@ docs/          the website, served by GitHub Pages
 pipeline/      Python code that builds docs/data.json
   build_big.py step 1: similarity, graph, Leiden communities -> build/data.json
   relayout.py  step 2: community-first 3D layout -> docs/data.json
+  export.py    docs/data.json -> CSV files for other uses (dist/)
   config.py    every tunable of step 1
   communities.py  sub-communities and community names
   cluster_names.json  your own community names (see below)
