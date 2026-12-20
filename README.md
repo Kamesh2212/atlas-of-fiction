@@ -41,6 +41,28 @@ links = edges.merge(books, left_on="source_wid", right_on="wid")
 The data is licensed CC BY-SA 4.0, because it derives from Wikipedia: credit the Atlas of Fiction and the CMU Book Summary Dataset,
 and share adaptations under the same licence. To cite it, see [`CITATION.cff`](CITATION.cff).
 
+## API
+Static JSON files on GitHub Pages: no key, no server, and any website may call them.
+
+| URL under `https://kamesh2212.github.io/atlas-of-fiction/api/v1/` | What it returns |
+|---|---|
+| `books/<wid>.json` | One book: title, author, year, community, sub-community, confidence, tags, and its neighbours with the parts of each score |
+| `search.json` | `wid`, title, author and year of every book, to search in your own code (0.7 MB) |
+| `communities.json` | Communities and sub-communities with names and sizes |
+| `index.json` | Version, counts, date and licence |
+
+```js
+const api = 'https://kamesh2212.github.io/atlas-of-fiction/api/v1/';
+const books = await (await fetch(api + 'search.json')).json();
+const dracula = books.find(b => b.title === 'Dracula');
+const {neighbours} = await (await fetch(`${api}books/${dracula.wid}.json`)).json();
+```
+```
+curl https://kamesh2212.github.io/atlas-of-fiction/api/v1/books/7923.json
+```
+Fields mean the same as in the CSV files (`SCHEMA.md` there). `wid` is stable; community ids change when the map is rebuilt.
+The licence is the data's: CC BY-SA 4.0, with credit.
+
 ## Embed
 Add `embed=1` to hide the search panel, legend and hint; a small "Open full map" link leads to the full page.
 It combines with `book` and `path`.
@@ -54,10 +76,11 @@ It combines with `book` and `path`.
 docs/          the website, served by GitHub Pages
   index.html   three.js viewer
   data.json    the map: books, communities, edges, 3D positions
+  api/v1/      the same data as small JSON files, one per book
 pipeline/      Python code that builds docs/data.json
   build_big.py step 1: similarity, graph, Leiden communities -> build/data.json
   relayout.py  step 2: community-first 3D layout -> docs/data.json
-  export.py    docs/data.json -> CSV files for other uses (dist/)
+  export.py    docs/data.json -> CSV files (dist/) or, with --api, docs/api/v1/
   config.py    every tunable of step 1
   communities.py  sub-communities and community names
   cluster_names.json  your own community names (see below)
@@ -77,7 +100,8 @@ and writes `metrics.json` next to `data.json`. The file format is in [`design/SC
 Put `fiction_only_books.csv` in `data/` first. The first run encodes all summaries (about 40 minutes on a small GPU,
 an estimated 7 hours on a CPU; the older, faster MiniLM setup is `--config experiments/pre_t7.json`) and caches the embeddings in `pipeline/cache/`; later runs reuse them.
 Both steps are seeded, so the same input gives the same map on the same machine and library versions.
-After a rebuild, bump `DATA_VERSION` in `docs/index.html` so visitors don't get a cached old `data.json`.
+After a rebuild, bump `DATA_VERSION` in `docs/index.html` so visitors don't get a cached old `data.json`, and run
+`python pipeline/export.py --api` so that the API matches the map (`tests/test_export.py` checks this).
 
 ### Naming a community
 Names are generated. To set your own, look up the community's key in [`eval/community_names.md`](eval/community_names.md) and add it to

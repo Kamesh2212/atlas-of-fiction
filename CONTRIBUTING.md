@@ -14,7 +14,7 @@ Work is planned in `design/DESIGN.md` and tracked as GitHub issues labelled `roa
 - **Defaults reproduce the live map.** `python pipeline/build_big.py` with no config must give 20,276 edges, 102 clusters,
   modularity 0.914, ARI 0.865, consensus ARI 0.936, purity 0.882 (similarity frozen by T7, clustering by T9). Changes in behaviour go behind config fields.
   The defaults before T7 are kept in `experiments/pre_t7.json` (20,299 edges, 67 clusters, modularity 0.836, ARI 0.676, purity 0.799).
-- **`docs/data.json` is written only by tickets that say "refreshes the live map"** (and those bump `DATA_VERSION` in `docs/index.html`).
+- **`docs/data.json` is written only by tickets that say "refreshes the live map"** (and those bump `DATA_VERSION` in `docs/index.html` and rerun `python pipeline/export.py --api`).
   Everything else writes to `build/`.
 - **Schema:** append fields to node/edge arrays, never insert or reorder; update `design/SCHEMA.md`; the viewer must
   still work if an appended field is missing. `data.json` must stay ≤ 3 MB.

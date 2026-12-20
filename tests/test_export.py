@@ -1,4 +1,4 @@
-"""Checks of pipeline/export.py against docs/data.json. Run: python tests/test_export.py"""
+"""Checks of pipeline/export.py and of docs/api/ against docs/data.json. Run: python tests/test_export.py"""
 import json, sys, tempfile, zipfile
 from pathlib import Path
 import pandas as pd
@@ -15,11 +15,12 @@ def no_summaries(folder):
     """No 60-character piece from the middle of a plot summary may appear in any file."""
     if not SUMMARIES.exists():
         return print("SKIPPED the summary check: data/fiction_only_books.csv is not here")
-    text = "\n".join(p.read_text(encoding="utf-8") for p in folder.rglob("*") if p.is_file())
     s = pd.read_csv(SUMMARIES).Plot_Summary.dropna().astype(str); s = s[s.str.len() > 300]
-    pieces = [t[k:k + 60] for t in s for k in (0, len(t) // 2)]
-    have = {text[i:i + 60] for i in range(len(text) - 59)} & set(pieces)
-    assert not have, list(have)[:3]
+    pieces = {t[k:k + 60] for t in s for k in (0, len(t) // 2)}
+    for p in folder.rglob("*"):
+        text = p.read_text(encoding="utf-8") if p.is_file() else ""
+        have = pieces.intersection(text[i:i + 60] for i in range(len(text) - 59))
+        assert not have, (p.name, list(have)[:3])
     print(f"OK no summary text in {folder.name}/ ({len(pieces):,} pieces looked up)")
 
 
@@ -44,3 +45,24 @@ with tempfile.TemporaryDirectory() as tmp:
         assert listed == list(frame.columns), (name, listed)
     print("OK dist: counts, degrees, score parts, community sizes, tags, zip and column docs")
     no_summaries(out)
+
+API = REPO / "docs" / "api" / ex.VERSION
+load = lambda name: json.loads((API / name).read_text(encoding="utf-8"))
+files = {int(p.stem): json.loads(p.read_text(encoding="utf-8")) for p in (API / "books").iterdir()}
+assert set(files) == {x["wid"] for x in books} == {x["wid"] for x in load("search.json")}
+assert load("communities.json") == list(ex.communities(D))
+index = load("index.json"); ids = {c["id"] for c in load("communities.json")}
+assert (index["books"], index["edges"], index["communities"]) == tuple(D["stats"][k] for k in ("N", "edges", "clusters"))
+wid = [x["wid"] for x in books]
+links = {(wid[a], wid[b]): (w, tuple(parts)) for a, b, w, *parts in D["edges"]}; links.update({(b, a): v for (a, b), v in links.items()})
+seen = 0
+for x in books:
+    f = files[x["wid"]]
+    assert all(f[k] == x[k] for k in ("wid", "title", "author", "year", "tags", "confidence")) and f["community"] == str(x["community"])
+    assert f["community"] in ids and (f["sub"] is None or f["sub"] in ids) and len(f["neighbours"]) == x["degree"]
+    for n in f["neighbours"]:
+        assert n["title"] == files[n["wid"]]["title"]
+        assert links[f["wid"], n["wid"]] == (n["weight"], tuple(n["components"][k] for k in ex.PARTS)); seen += 1
+assert seen == 2 * len(D["edges"])
+print(f"OK docs/api: {len(files):,} book files match docs/data.json, every neighbour exists")
+no_summaries(API)
