@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-of-fiction"
+description = "Find the novels on the Atlas of Fiction that a new book is most similar to"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "sentence-transformers>=3.0"]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://kamesh2212.github.io/atlas-of-fiction/"
+Repository = "https://github.com/Kamesh2212/atlas-of-fiction"
+
+[tool.setuptools]
+packages = ["atlas_of_fiction"]
+
+[tool.setuptools.package-data]
+atlas_of_fiction = ["artifact.json"]
+
+[tool.setuptools.dynamic]
+version = {attr = "atlas_of_fiction.__version__"}

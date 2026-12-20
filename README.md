@@ -63,6 +63,17 @@ curl https://kamesh2212.github.io/atlas-of-fiction/api/v1/books/7923.json
 Fields mean the same as in the CSV files (`SCHEMA.md` there). `wid` is stable; community ids change when the map is rebuilt.
 The licence is the data's: CC BY-SA 4.0, with credit.
 
+## Place a new book
+A Python package finds the books on the map most similar to one that is not on it, such as a manuscript or a new release:
+```python
+# pip install ./package
+from atlas_of_fiction import place
+for wid, title, score in place("My Novel", "Plot summary...", genres=["science fiction"], year=1968):
+    print(score, title)
+```
+The first call downloads a 16 MB data file and a 2.3 GB text model. The data file comes with the first data release; until then build it with
+`python pipeline/export_place.py` and point `ATLAS_OF_FICTION_DATA` at `build/atlas-place-v1.zip`. Details: [`package/README.md`](package/README.md).
+
 ## Embed
 Add `embed=1` to hide the search panel, legend and hint; a small "Open full map" link leads to the full page.
 It combines with `book` and `path`.
@@ -81,11 +92,13 @@ pipeline/      Python code that builds docs/data.json
   build_big.py step 1: similarity, graph, Leiden communities -> build/data.json
   relayout.py  step 2: community-first 3D layout -> docs/data.json
   export.py    docs/data.json -> CSV files (dist/) or, with --api, docs/api/v1/
+  export_place.py  the data file of the package
   config.py    every tunable of step 1
   communities.py  sub-communities and community names
   cluster_names.json  your own community names (see below)
   tune.py      the weight grid behind the defaults -> eval/grid.json
   taxonomy.py  genre hierarchy and text helpers from the original Maps_of_Fiction pipeline
+package/       installable Python package that places a new book on the map
 data/          the source dataset goes here (not committed, see data/README.md)
 ```
 

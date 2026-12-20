@@ -42,6 +42,7 @@ with an existing `docs/data.json` and with a `build/` data file that has the new
 ## Publishing a data release (owner)
 1. Fill in the TODO lines of `CITATION.cff`. For a DOI, first switch the repo on at [zenodo.org](https://zenodo.org/account/settings/github/):
    Zenodo archives only releases made after that.
-2. Run `python pipeline/export.py` and `python tests/test_export.py`.
-3. `gh release create data-v1 build/atlas-of-fiction-data-v1.zip --title "Atlas of Fiction data v1" --notes-file dist/README.md`
+2. Run `python pipeline/export.py`, `python pipeline/export_place.py`, `python tests/test_export.py` and `python tests/test_place.py`.
+   `export_place.py` must leave `package/atlas_of_fiction/artifact.json` unchanged; if it changes, the similarity has changed: commit it with a new version.
+3. `gh release create data-v1 build/atlas-of-fiction-data-v1.zip build/atlas-place-v1.zip --title "Atlas of Fiction data v1" --notes-file dist/README.md`
 4. Add the DOI to `CITATION.cff` and the README, and link the release in the README's "Use the data" section.

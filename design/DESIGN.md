@@ -110,7 +110,7 @@ Published data is CC BY-SA 4.0 (inherited from Wikipedia via CMU), with attribut
 - **T15 Place a new book.** A small installable package `atlas_of_fiction` (in `package/`) with
   `place(title, summary, genres, year) -> [(wid, score)]`. It uses released artifacts: embeddings (float16), the tag vocabulary and IDF, and the
   motif model choice. It downloads those from the release on first use. Its test is to place an existing book with its own entry removed
-  and check that its old neighbours come back (overlap@10 ≥ 0.6).
+  and check that its old neighbours come back (overlap@10 ≥ 0.6). Outcome (2026-12): 0.94 over 50 books.
 
 ## Order and parallel work
 ```
