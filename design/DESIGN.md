@@ -85,6 +85,9 @@ Published data is CC BY-SA 4.0 (inherited from Wikipedia via CMU), with attribut
   Append `sub` to each node and add `subs: [{id, name, size}]` to each cluster. Names come from c-TF-IDF on summaries
   (unigrams and bigrams, English stop words, top 3 terms) combined with the top genre tag. `pipeline/cluster_names.json` lets the owner override a
   name, keyed by the community's most central book `wid`, so overrides survive rebuilds. Refreshes the live map (after T7 and T8).
+  Later (2026-12-22): the term lists read as noise ("vampire, night, blood"), so all 66 communities of 10 or more books and all 144
+  parts got hand-written names, and the automatic name became "Genre · Author" or "Genre · like <most central book>".
+  `pipeline/rename.py` applies names to a built map without a rebuild.
   Outcome (2026-12): consensus on with 50 runs; 102 communities, 10 of them split into 144 parts, also by consensus, because plain Leiden
   splits were unstable (ARI 0.58, now 0.79). Terms are nouns only, without proper names, used by at least 3 authors.
 

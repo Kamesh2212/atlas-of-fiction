@@ -118,8 +118,10 @@ After a rebuild, bump `DATA_VERSION` in `docs/index.html` so visitors don't get 
 `python pipeline/export.py --api` so that the API matches the map (`tests/test_export.py` checks this).
 
 ### Naming a community
-Names are generated. To set your own, look up the community's key in [`eval/community_names.md`](eval/community_names.md) and add it to
-`pipeline/cluster_names.json`, e.g. `{"1014591": "Space opera", "sub:1585323": "Colony worlds"}` (`sub:` for a sub-community), then rebuild.
+Names are written by hand in `pipeline/cluster_names.json`; groups without one are named "Genre · Author" (one author wrote at least
+half of the books) or "Genre · like <its most central book>". To change one, look up its key in [`eval/community_names.md`](eval/community_names.md),
+set it in `pipeline/cluster_names.json`, e.g. `{"1014591": "Space opera", "sub:1585323": "Colony worlds"}` (`sub:` for a sub-community),
+then run `python pipeline/rename.py`, bump `DATA_VERSION` and run `python pipeline/export.py --api` (no rebuild needed).
 Keys are the community's most central book, so a name survives rebuilds while that book stays the most central one.
 
 ## How the map is built

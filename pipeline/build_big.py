@@ -398,7 +398,7 @@ def main():
     memb, mod, ari, res, sweep = cluster(g, cfg)
     m = metrics(g, memb, mod, ari, tags, dom, cfg)
     sub, quality = communities.split(g, memb, cfg, _consensus if cfg.consensus else None)
-    top, subs = communities.name_all(g, memb, sub, tags, texts, df.ak.to_numpy().astype(str), df.Wikipedia_ID.to_numpy(), cfg)
+    top, subs = communities.name_all(g, memb, sub, tags, df.Title.astype(str).str.strip().to_numpy(), df.Author.fillna("").astype(str).str.strip().to_numpy(), df.Wikipedia_ID.to_numpy(), cfg)
     m.update(names=[t["name"] for t in top], central=[t["central"] for t in top], sub=sub, subs=subs)
     log("split", len(subs), "communities into", sum(map(len, subs.values())), "parts; modularity inside each", quality)
     pos = np.zeros((len(df), 3), np.float32) if args.no_layout else layout(g, cfg)

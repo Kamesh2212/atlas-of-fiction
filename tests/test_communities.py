@@ -20,19 +20,21 @@ assert (sub[43:] == -1).all() and set(quality) == {0}
 assert Counter(sub[:43].tolist()) == {0: 23, 1: 20} and len(set(sub[:20])) == 1 and (sub[40:43] == sub[0]).all(), sub
 print("OK split: blocks found, 3 loose books merged, small community left whole")
 
-texts = [f"The dragon of the mountain guards a castle. He fights the dragon near the castle with Gandalf {i}." for i in range(43)]
-texts += [f"The detective studies the murder. Nobody knew about the murder and the detective met Watson {i}." for i in range(12)]
-tags = [["fantasy"]] * 43 + [["mystery"]] * 12; authors = np.array([f"a{i}" for i in range(55)]); wids = np.arange(100, 155)
-top, subs = cm.name_all(g, memb, sub, tags, texts, authors, wids, cfg, overrides=None)
-assert top[0]["name"].startswith("fantasy · ") and "dragon" in top[0]["name"] and "murder" in top[1]["name"], top
-assert not any(w in t["name"].lower() for t in top for w in ("gandalf", "watson")), top
-assert [p["size"] for p in subs[0]] == [23, 20]
+titles = [f"Dragon {i}" for i in range(43)] + [f"Murder {i}" for i in range(12)]
+tags = [["fantasy"]] * 43 + [["mystery"]] * 12; wids = np.arange(100, 155)
+authors = np.array([f"a{i}" for i in range(43)] + ["Christie"] * 7 + [f"b{i}" for i in range(5)])
+top, subs = cm.name_all(g, memb, sub, tags, titles, authors, wids, cfg, overrides=None)
+c0 = top[0]["central"] - 100
+assert top[0]["name"] == f"Fantasy · like Dragon {c0}" and top[1]["name"] == "Mystery · Christie", top
+assert [p["size"] for p in subs[0]] == [23, 20] and all("like Dragon " in p["name"] for p in subs[0]), subs
+assert cm.auto_name(np.array([0, 43]), 0, np.arange(55), tags, authors, np.array(["x" * 50] + titles[1:]), cfg, False) == \
+    "x" * 35 + "… and Murder 0"
 with tempfile.TemporaryDirectory() as d:
     f = Path(d) / "names.json"
     f.write_text(json.dumps({str(top[0]["central"]): "Dragons", f"sub:{subs[0][1]['central']}": "Part two"}), encoding="utf-8")
-    t2, s2 = cm.name_all(g, memb, sub, tags, texts, authors, wids, cfg, overrides=f)
+    t2, s2 = cm.name_all(g, memb, sub, tags, titles, authors, wids, cfg, overrides=f)
 assert t2[0]["name"] == "Dragons" and t2[1] == top[1] and s2[0][1]["name"] == "Part two" and s2[0][0]["name"] == subs[0][0]["name"]
-print("OK names: genre and nouns, no proper names; overrides apply to the right level")
+print("OK names: written names apply to the right level; otherwise genre with the main author or the central book")
 
 D = json.loads((REPO / "docs" / "data.json").read_text(encoding="utf-8")); nodes, size = D["nodes"], Counter()
 assert all(len(n) == 13 for n in nodes)
