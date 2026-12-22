@@ -79,12 +79,12 @@ Edges are sorted by `(a, b)`: all mutual 10-nearest-neighbour pairs plus each bo
 | Key | Type | Meaning |
 |---|---|---|
 | `id` | int | Same as its index; 0 is the largest cluster. |
-| `name` | string | Written by hand (`pipeline/cluster_names.json`), else automatic: `"Genre · Author"` when one author wrote at least half of its books, else `"Genre · like <most central book>"`; a pair is named by its two books. At most 80 characters. |
+| `name` | string | `"genre tag · term, term, term"`: the most distinctive genre tag and up to 3 nouns that set the plot summaries of its books apart (class-based TF-IDF, no proper names). Under 10 books: up to two genre tags, or `"mixed"`. `pipeline/cluster_names.json` can override it. |
 | `size` | int | Number of books. |
 | `c` | float[3] | Centre: median of member positions (`build_big.py`) or sphere centre (`relayout.py`). |
 | `r` | float | Sphere radius. Only in files written by `relayout.py`. |
 | `central` | int | `wid` of its most central book (highest summed edge weight inside the cluster); the key in `cluster_names.json`. |
-| `subs` | object[] | Only on split clusters, largest first: `{id, name, size, c, central}` with the same meanings. Names follow the same rules. The key in `cluster_names.json` is `sub:<central>`. |
+| `subs` | object[] | Only on split clusters, largest first: `{id, name, size, c, central}` with the same meanings. Names are relative to the cluster; the genre tag is left out if no tag sets the part apart. The key in `cluster_names.json` is `sub:<central>`. |
 
 ## `stats`
 | Key | Type | Meaning |

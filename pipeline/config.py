@@ -86,6 +86,7 @@ class Config:
     # sub-communities and names (pipeline/communities.py)
     sub_split: int = 300                # communities with more books than this are split
     sub_min: int = 15                   # smallest sub-community; smaller ones are merged
+    name_words: int = 3                 # summary terms in a community name
     name_terms: int = 2                 # genre tags in the plain names (evaluate.py, and pairs of books)
     name_min_count: int = 3             # books in the community a tag needs to name it
     generic_tags: list = field(default_factory=lambda: ["fiction", "novel", "speculative fiction", "children's literature"])
