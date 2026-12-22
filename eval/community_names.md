@@ -167,8 +167,8 @@ Communities of two or three books are left out here.
 | 11 | 219 | **Golden-age and juvenile science fiction** | 5517347 | Spin |
 | 12 | 217 | **Comic fantasy and sagas (Pratchett, Xanth)** | 7326453 | Pilgrim |
 | 13 | 215 | **Naval and pioneer historical fiction** | 1789915 | The Commodore |
-| 14 | 195 | **Star Wars** | 3091032 | Tempest |
-| 15 | 187 | **Doctor Who novels** | 2869864 | The Eight Doctors |
+| 14 | 195 | **Star Wars and other space sagas** | 3091032 | Tempest |
+| 15 | 187 | **Assorted speculative fiction (incl. Doctor Who)** | 2869864 | The Eight Doctors |
 | 16 | 169 | **Comic novels (Wodehouse)** | 3934211 | Uncle Fred in the Springtime |
 | 17 | 166 | **Expeditions and treasure hunts (Verne, Cussler)** | 12692143 | An Antarctic Mystery |
 | 18 | 160 | **Classic and cosy whodunnits** | 72084 | Murder Must Advertise |
