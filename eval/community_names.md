@@ -10,66 +10,66 @@ Communities of two or three books are left out here.
 | id | books | name | key | most central book |
 |--:|--:|---|--:|---|
 | 0 | 768 | **Epic fantasy** | 24351089 | The Other Lands |
-| 0_0 | 82 | Young heroes and magic quests | sub:25041199 | Fire World |
+| 0_0 | 82 | Game tie-ins and young quest fantasy | sub:25041199 | Fire World |
 | 0_1 | 68 | Dragons and dragon riders | sub:5121633 | The Dragon Token |
-| 0_2 | 54 | Portal fantasy: children in other worlds | sub:11027263 | The Dreamwalker's Child |
-| 0_3 | 48 | Courts, intrigue and magicians' guilds | sub:4021390 | Kushiel's Scion |
-| 0_4 | 46 | Classic quest romances (Morris, Dunsany) | sub:11370345 | The Sundering Flood |
+| 0_2 | 54 | Children's fantasy adventures | sub:11027263 | The Dreamwalker's Child |
+| 0_3 | 48 | Intrigue, thieves and Dragonlance | sub:4021390 | Kushiel's Scion |
+| 0_4 | 46 | Quest romances, from William Morris on | sub:11370345 | The Sundering Flood |
 | 0_5 | 45 | Talking animals and hidden worlds | sub:15420579 | Beguilement |
 | 0_6 | 44 | Celtic myth and enchanted woods | sub:12599509 | Prophecy: Child of Earth |
-| 0_7 | 42 | Royal houses and parallel worlds (Amber, Camelot) | sub:1106630 | The Ill-Made Knight |
+| 0_7 | 42 | Classic fantasy (Amber, Camelot, The Last Unicorn) | sub:1106630 | The Ill-Made Knight |
 | 0_8 | 33 | War epics: armies and empires | sub:1414704 | Deadhouse Gates |
-| 0_9 | 33 | Oz, Xanth and whimsical lands | sub:20034995 | Paradox in Oz |
+| 0_9 | 33 | Oz and Piers Anthony's whimsical worlds | sub:20034995 | Paradox in Oz |
 | 0_10 | 31 | Young mages in training (Valdemar, Circle of Magic) | sub:4560846 | Winds of Fate |
 | 0_11 | 28 | Apprentices, rangers and warriors | sub:5750420 | The Burning Bridge |
-| 0_12 | 26 | Assassins and royal bastards (Farseer) | sub:840204 | Assassin's Quest |
-| 0_13 | 25 | Comic sword-and-sorcery (de Camp) | sub:24351089 | The Other Lands |
+| 0_12 | 26 | Wolves, beasts and the Farseer books | sub:840204 | Assassin's Quest |
+| 0_13 | 25 | Rival kingdoms and reluctant rulers | sub:24351089 | The Other Lands |
 | 0_14 | 24 | Elven realms and hidden heirs | sub:6972946 | The Bone Doll's Twin |
-| 0_15 | 23 | The Wheel of Time | sub:549558 | The Dragon Reborn |
-| 0_16 | 21 | Young Wizards and modern magic | sub:3688015 | The Wizard's Dilemma |
+| 0_15 | 23 | The Wheel of Time and chosen heroes | sub:549558 | The Dragon Reborn |
+| 0_16 | 21 | Wizards, modern and comic (Young Wizards, Xanth) | sub:3688015 | The Wizard's Dilemma |
 | 0_17 | 21 | Midkemia (Feist's Riftwar) | sub:31068518 | Rage of a Demon King |
-| 0_18 | 19 | Barbarian heroes and planetary romance | sub:27232642 | Renegade of Callisto |
-| 0_19 | 19 | Lyrical fairy-tale fantasy | sub:24787792 | In the Forests of Serre |
+| 0_18 | 19 | Heroic legends (Gemmell, Callisto, Rothfuss) | sub:27232642 | Renegade of Callisto |
+| 0_19 | 19 | Fairy-tale and mythic fantasy | sub:24787792 | In the Forests of Serre |
 | 0_20 | 18 | Atlantis and lost lands | sub:32830636 | The Ship of Ishtar |
 | 0_21 | 18 | Vlad Taltos (Dragaera) | sub:7258533 | Orca |
 | 1 | 706 | **Science fiction of ideas: worlds and futures** | 1014591 | Eden |
 | 1_0 | 76 | Doctor Who and Sector General | sub:3645162 | The Deviant Strain |
 | 1_1 | 67 | Colonists and new worlds | sub:1585323 | The Sands of Mars |
 | 1_2 | 66 | Alien encounters and strange societies | sub:16020246 | Iceworld |
-| 1_3 | 47 | Galactic politics and power | sub:193041 | Pebble in the Sky |
-| 1_4 | 42 | Deep time and the fate of humanity | sub:2422042 | Manifold: Time |
-| 1_5 | 42 | Space opera: the Culture and rivals | sub:5732050 | Matter |
+| 1_3 | 47 | Classic 1950s–60s science fiction | sub:193041 | Pebble in the Sky |
+| 1_4 | 42 | Cosmic catastrophes and deep time | sub:2422042 | Manifold: Time |
+| 1_5 | 42 | Space opera (the Culture, Safehold, Mass Effect) | sub:5732050 | Matter |
 | 1_6 | 40 | First contact and starship crises | sub:8733182 | The Entropy Effect |
 | 1_7 | 37 | Ships, crews and the void (2001, Solaris) | sub:1014591 | Eden |
 | 1_8 | 33 | Time slips and paranoid futures (Philip K. Dick) | sub:5846068 | Weapon |
 | 1_9 | 30 | Flinx and the Humanx Commonwealth | sub:5104008 | Running from the Deity |
 | 1_10 | 29 | Signals and contact with aliens | sub:453257 | Encounter With Tiber |
 | 1_11 | 29 | Dune sequels and The Company | sub:2354886 | Mendoza in Hollywood |
-| 1_12 | 24 | Disasters, plagues and science gone wrong | sub:5140181 | Terminator Gene |
-| 1_13 | 24 | Jack Vance's interstellar adventures | sub:5073808 | The Face |
-| 1_14 | 23 | Outlaws and noir in space | sub:53600 | The Cat Who Walks Through Walls |
+| 1_12 | 24 | Near-future crises and oddities | sub:5140181 | Terminator Gene |
+| 1_13 | 24 | Planetary adventures (Vance, Chalker, Bova) | sub:5073808 | The Face |
+| 1_14 | 23 | Outlaws, noir and cyber-crime | sub:53600 | The Cat Who Walks Through Walls |
 | 1_15 | 22 | Long lives and immortality | sub:10818331 | A Mystery for Mr. Bass |
-| 1_16 | 19 | Xeelee, Rama and cosmic engineering | sub:3321984 | Transcendent |
+| 1_16 | 19 | Xeelee, Rama and Star Trek's Q | sub:3321984 | Transcendent |
 | 1_17 | 19 | Posthumans and galactic empires | sub:4183147 | Last Human |
 | 1_18 | 19 | Merchant ships and space marines | sub:5448719 | Rimrunners |
-| 1_19 | 18 | The Skolian Empire (Asaro) | sub:7921816 | The Final Key |
+| 1_19 | 18 | The Skolian Empire and grand space epics | sub:7921816 | The Final Key |
 | 2 | 525 | **Modern literary fiction** | 176956 | The History of Tom Jones, a Foundling |
-| 2_0 | 65 | Families across cultures and generations | sub:13726089 | The Brief Wondrous Life of Oscar Wao |
+| 2_0 | 65 | Families, faith and growing up around the world | sub:13726089 | The Brief Wondrous Life of Oscar Wao |
 | 2_1 | 55 | Houses, heirs and class | sub:7330565 | The Years |
 | 2_2 | 54 | Society under strain: cities and outsiders | sub:12455236 | Oyster |
-| 2_3 | 43 | Unreliable narrators and memory | sub:872478 | Kate Vaiden |
-| 2_4 | 42 | Growing up in the shadow of history | sub:2462995 | Annie John |
-| 2_5 | 34 | The American dream and its discontents | sub:3284270 | The Assistant |
-| 2_6 | 29 | Malgudi and Istanbul (Narayan, Pamuk) | sub:7424093 | The Man-Eater of Malgudi |
-| 2_7 | 28 | Loss, illness and hard choices | sub:15321438 | Waiting: A Novel |
-| 2_8 | 26 | Guilt, violence and conscience | sub:901697 | Blindness |
-| 2_9 | 24 | Murakami and the surreal everyday | sub:1769858 | Kafka on the Shore |
+| 2_3 | 43 | Outsiders, war and survival | sub:872478 | Kate Vaiden |
+| 2_4 | 42 | Identity, family and self-discovery | sub:2462995 | Annie John |
+| 2_5 | 34 | Misfits, ambition and disillusion | sub:3284270 | The Assistant |
+| 2_6 | 29 | South Asia and Turkey (Narayan, Rushdie, Pamuk) | sub:7424093 | The Man-Eater of Malgudi |
+| 2_7 | 28 | Lives shaped by war and change | sub:15321438 | Waiting: A Novel |
+| 2_8 | 26 | Dark, strange and visionary novels | sub:901697 | Blindness |
+| 2_9 | 24 | Murakami and surreal fiction | sub:1769858 | Kafka on the Shore |
 | 2_10 | 21 | Conspiracies, terror and politics | sub:2558979 | Players |
 | 2_11 | 20 | Free spirits and counterculture | sub:894061 | Even Cowgirls Get the Blues |
-| 2_12 | 18 | Friends and neighbours (Tales of the City, Binchy) | sub:11654140 | Quentins |
-| 2_13 | 18 | Ireland and its Troubles | sub:8963219 | The Dark |
-| 2_14 | 17 | Small towns and working lives | sub:8721234 | Coal Run |
-| 2_15 | 16 | Love triangles and betrayal | sub:86928 | A Severed Head |
+| 2_12 | 18 | Friends, lovers and city lives | sub:11654140 | Quentins |
+| 2_13 | 18 | Homelands and exiles (Ireland, Le Clézio) | sub:8963219 | The Dark |
+| 2_14 | 17 | Ordinary men and working lives | sub:8721234 | Coal Run |
+| 2_15 | 16 | Spies, lovers and betrayal (Murdoch, Deighton) | sub:86928 | A Severed Head |
 | 2_16 | 15 | Wives, widows and single women | sub:3266354 | Miss Wyoming |
 | 3 | 431 | **Police procedurals and crime series** | 18657850 | The Murder Book |
 | 3_0 | 45 | Police teams and serial murders | sub:8237244 | Cop Killer |
@@ -77,40 +77,40 @@ Communities of two or three books are left out here.
 | 3_2 | 41 | Psychological suspense (Rendell, Barbara Vine) | sub:9024632 | The Brimstone Wedding |
 | 3_3 | 38 | English detective inspectors (P. D. James, Frost) | sub:11021110 | The Chameleon's Shadow |
 | 3_4 | 37 | Inspector Wexford | sub:5292933 | A Guilty Thing Surprised |
-| 3_5 | 30 | Florida capers and the Women's Murder Club | sub:5846447 | 4th of July |
-| 3_6 | 29 | Small-town police chiefs (Jesse Stone) | sub:17991767 | Sea Change |
+| 3_5 | 30 | Crime capers and the Women's Murder Club | sub:5846447 | 4th of July |
+| 3_6 | 29 | Robert B. Parker and small-town cops | sub:17991767 | Sea Change |
 | 3_7 | 27 | Los Angeles detectives (Bosch, Ellroy) | sub:11756880 | The Overlook |
 | 3_8 | 27 | Forensics and serial killers (Reichs, Dexter) | sub:7589425 | Déjà Dead |
-| 3_9 | 23 | Inspector Morse | sub:9976510 | The Dice Spelled Murder |
-| 3_10 | 21 | Harry Hole and Nordic noir | sub:30960484 | The Leopard |
-| 3_11 | 21 | Kay Scarpetta and forensic pathology | sub:10830651 | Blow Fly |
+| 3_9 | 23 | Inspector Morse and pulp detectives | sub:9976510 | The Dice Spelled Murder |
+| 3_10 | 21 | Harry Hole and dark crime | sub:30960484 | The Leopard |
+| 3_11 | 21 | Kay Scarpetta and Scott Turow | sub:10830651 | Blow Fly |
 | 3_12 | 20 | Wallander and hard-boiled cases | sub:11177345 | One Step Behind |
-| 3_13 | 16 | Arkady Renko and Florida crime comedy | sub:868476 | The Stingray Shuffle |
+| 3_13 | 16 | Arkady Renko, Tim Dorsey and Dostoevsky | sub:868476 | The Stingray Shuffle |
 | 3_14 | 15 | Stephanie Plum | sub:9559344 | Lean Mean Thirteen |
 | 4 | 424 | **Novels of family, work and society** | 202147 | Fanny Hill |
 | 4_0 | 53 | Searching souls and exiles (Hesse, Nabokov) | sub:447187 | Pincher Martin |
 | 4_1 | 50 | Identity, ambition and city life | sub:7835100 | The Tin Flute |
-| 4_2 | 48 | Scandal and reputation | sub:217769 | The Prime of Miss Jean Brodie |
-| 4_3 | 46 | Marriage, politics and the heart | sub:242555 | Primary Colors |
-| 4_4 | 40 | Sisters, parents and family ties | sub:23960586 | Blood Ties |
-| 4_5 | 38 | Rivers, summers and families | sub:1530339 | The Crossing |
-| 4_6 | 37 | Young India: college, jobs and love (Chetan Bhagat) | sub:24253813 | 2 States: The Story of My Marriage |
-| 4_7 | 29 | Inheritance and provincial life (Balzac, Trollope) | sub:9719280 | The Late Mattia Pascal |
-| 4_8 | 27 | Money, enterprise and community (Nevil Shute) | sub:4955896 | Ruined City |
-| 4_9 | 25 | Near futures and lost children | sub:5524514 | Memoirs of a Survivor |
-| 4_10 | 16 | Rising and falling families | sub:1349940 | Author, Author |
-| 4_11 | 15 | Race, justice and the American South | sub:1400224 | The Sands of Time |
+| 4_2 | 48 | Society, scandal and wit | sub:217769 | The Prime of Miss Jean Brodie |
+| 4_3 | 46 | Marriages, politics and struggles | sub:242555 | Primary Colors |
+| 4_4 | 40 | Family drama and popular fiction | sub:23960586 | Blood Ties |
+| 4_5 | 38 | Landscapes, love and loss | sub:1530339 | The Crossing |
+| 4_6 | 37 | India and modern lives (Chetan Bhagat) | sub:24253813 | 2 States: The Story of My Marriage |
+| 4_7 | 29 | European novels, classic and modern | sub:9719280 | The Late Mattia Pascal |
+| 4_8 | 27 | War, money and enterprise | sub:4955896 | Ruined City |
+| 4_9 | 25 | Childhood, faith and memory | sub:5524514 | Memoirs of a Survivor |
+| 4_10 | 16 | Fame, art and fortune | sub:1349940 | Author, Author |
+| 4_11 | 15 | Justice, race and outsiders (To Kill a Mockingbird, Faulkner) | sub:1400224 | The Sands of Time |
 | 5 | 404 | **Space adventure and TV tie-ins** | 23974709 | The Expanse |
 | 5_0 | 58 | Future civilisations and cosmic threats | sub:17042961 | The World Below |
-| 5_1 | 45 | Star Trek: the original crew | sub:11182556 | The Starship Trap |
+| 5_1 | 45 | Star Trek and classic space adventure | sub:11182556 | The Starship Trap |
 | 5_2 | 40 | Military science fiction and game tie-ins | sub:23469586 | March to the Stars |
-| 5_3 | 39 | Star Trek: Enterprise and space exploration | sub:23974709 | The Expanse |
-| 5_4 | 37 | Dreams, minds and Babylon 5 | sub:2738284 | The Traveler |
-| 5_5 | 37 | Strange futures (the Strugatskys) | sub:30660664 | Night Lamp |
+| 5_3 | 39 | Interstellar wars and exploration | sub:23974709 | The Expanse |
+| 5_4 | 37 | Minds, dreams and strange powers | sub:2738284 | The Traveler |
+| 5_5 | 37 | Strange futures and space pulp | sub:30660664 | Night Lamp |
 | 5_6 | 28 | Corporations, machines and mercenaries | sub:18163141 | Thorns |
 | 5_7 | 28 | Collapse and rebuilding | sub:592574 | The Metamorphosis of Prime Intellect |
 | 5_8 | 27 | Time travel and pulp planetary adventure | sub:16290780 | Seven Out of Time |
-| 5_9 | 25 | Robots (Asimov's Robot City) | sub:20098467 | Isaac Asimov's Robot City: Prodigy |
+| 5_9 | 25 | Robots and AI (Robot City) | sub:20098467 | Isaac Asimov's Robot City: Prodigy |
 | 5_10 | 25 | Missions across the solar system (Hugh Walters) | sub:11308546 | First Contact? |
 | 5_11 | 15 | Satire and the uncanny (Strugatsky, Lem) | sub:1112746 | Roadside Picnic |
 | 6 | 388 | **Young adult fiction** | 17482095 | Tempted |
@@ -119,31 +119,31 @@ Communities of two or three books are left out here.
 | 6_2 | 41 | Faeries, angels and teen romance | sub:31879966 | Clockwork Angel |
 | 6_3 | 35 | Girls' stories, old and new | sub:26960716 | Ash |
 | 6_4 | 34 | Hidden pasts and other worlds | sub:20797033 | Found |
-| 6_5 | 31 | Growing pains and family comedy | sub:2146926 | Searching for David's Heart |
-| 6_6 | 29 | Dogs, wolves and animal stories | sub:24808966 | Lad, A Dog |
+| 6_5 | 31 | Growing up: family, loss and friendship | sub:2146926 | Searching for David's Heart |
+| 6_6 | 29 | Animal stories and children's adventures | sub:24808966 | Lad, A Dog |
 | 6_7 | 28 | Friendship, identity and first love | sub:24989546 | Rage: A Love Story |
 | 6_8 | 23 | Harry Potter, Percy Jackson and magic schools | sub:7504806 | The Titan's Curse |
-| 6_9 | 21 | Addiction, body image and verse novels | sub:23247015 | After the Wreck, I Picked Myself Up, Spread My Wings, and Flew Away |
-| 6_10 | 19 | Maximum Ride and teen action | sub:19011615 | MAX: A Maximum Ride Novel |
+| 6_9 | 21 | Teen struggles and verse novels (Ellen Hopkins) | sub:23247015 | After the Wreck, I Picked Myself Up, Spread My Wings, and Flew Away |
+| 6_10 | 19 | Maximum Ride, Lorien Legacies and teen action | sub:19011615 | MAX: A Maximum Ride Novel |
 | 7 | 345 | **Action and adventure thrillers** | 9648490 | Running Blind |
-| 7_0 | 61 | Pilots, sailors and treasure hunts | sub:14971627 | The Enemy |
+| 7_0 | 61 | Chases, agents and conspiracies | sub:14971627 | The Enemy |
 | 7_1 | 49 | Classic adventure thrillers (Buchan, MacLean) | sub:587841 | Greenmantle |
-| 7_2 | 49 | Legal thrillers and everyday heroes | sub:9046472 | The Good Guy |
+| 7_2 | 49 | Legal and domestic thrillers | sub:9046472 | The Good Guy |
 | 7_3 | 31 | Cold War and geopolitical thrillers | sub:30762 | The Cardinal of the Kremlin |
 | 7_4 | 30 | Medical and scientific thrillers | sub:1378645 | The Cabinet of Curiosities |
-| 7_5 | 24 | Glamour and revenge (Sidney Sheldon) | sub:2682741 | Master of the Game |
-| 7_6 | 24 | Religious conspiracies and the Vatican | sub:10470026 | God's Spy |
-| 7_7 | 24 | Assassins and terrorists | sub:33766373 | Assassin |
-| 7_8 | 22 | Snipers and the American South (Stephen Hunter) | sub:23980844 | Hot Springs |
+| 7_5 | 24 | Secrets and suspense (Sidney Sheldon) | sub:2682741 | Master of the Game |
+| 7_6 | 24 | Religious relics and conspiracies | sub:10470026 | God's Spy |
+| 7_7 | 24 | Killers on the run | sub:33766373 | Assassin |
+| 7_8 | 22 | Snipers, sheriffs and the South (Stephen Hunter) | sub:23980844 | Hot Springs |
 | 7_9 | 16 | The Mafia and men of vengeance | sub:2761684 | The Sicilian |
 | 7_10 | 15 | Jack Reacher | sub:9648490 | Running Blind |
 | 8 | 322 | **Historical adventure** | 4036742 | Sharpe's Sword |
-| 8_0 | 46 | Ancient Greece and Rome | sub:5750856 | The Last of the Wine |
+| 8_0 | 46 | The ancient world: Greece, Rome and beyond | sub:5750856 | The Last of the Wine |
 | 8_1 | 35 | Slavery, war and survival | sub:26639413 | Listening for Lions |
-| 8_2 | 27 | Generals and great wars | sub:3765320 | August 1914 |
-| 8_3 | 25 | Queens, Puritans and early modern England | sub:9113161 | Judith |
-| 8_4 | 25 | Bible lands and the Crusades | sub:17063939 | Brethren |
-| 8_5 | 23 | Romance and revolution (Orczy, Sabatini) | sub:12205302 | A Sheaf of Bluebells |
+| 8_2 | 27 | Wars and revolutions, 18th–20th century | sub:3765320 | August 1914 |
+| 8_3 | 25 | Tudor queens and rebels | sub:9113161 | Judith |
+| 8_4 | 25 | Frontiers, faith and crusades (Cooper, Maalouf) | sub:17063939 | Brethren |
+| 8_5 | 23 | Romance and revolution (Orczy, Scott) | sub:12205302 | A Sheaf of Bluebells |
 | 8_6 | 23 | Musketeers, frontiers and emigrants | sub:310640 | Twenty Years After |
 | 8_7 | 23 | Conquerors and warrior tribes | sub:33770810 | Conqueror |
 | 8_8 | 22 | Saxons, Vikings and King Arthur | sub:11762867 | Sword Song |
@@ -152,46 +152,46 @@ Communities of two or three books are left out here.
 | 8_11 | 17 | Sharpe | sub:3369229 | Sharpe's Fortress |
 | 8_12 | 15 | China, Japan and India | sub:901398 | Memoirs of a Geisha |
 | 9 | 311 | **Horror** | 271590 | It |
-| 9_0 | 62 | Small-town horror (Stephen King) | sub:271590 | It |
+| 9_0 | 62 | Small-town horror (Stephen King, Darren Shan) | sub:271590 | It |
 | 9_1 | 38 | Zombies, demons and possession | sub:4910824 | The Bad Place |
 | 9_2 | 38 | Monsters and creature horror | sub:3032901 | The Beast Within |
 | 9_3 | 33 | Classic Gothic novels | sub:14671020 | The Castle of Wolfenbach |
 | 9_4 | 30 | Serial killers and horror thrillers | sub:5189402 | Hannibal |
-| 9_5 | 23 | The Dark Tower and other worlds | sub:1906837 | The Talisman |
-| 9_6 | 22 | Vampires (Anne Rice) | sub:1998419 | Merrick |
+| 9_5 | 23 | The Dark Tower and dark quests | sub:1906837 | The Talisman |
+| 9_6 | 22 | Vampires (Anne Rice, 'Salem's Lot) | sub:1998419 | Merrick |
 | 9_7 | 19 | Buffy, Roswell and TV horror | sub:3603678 | How I Survived My Summer Vacation |
-| 9_8 | 16 | Fae courts and dark romance (Merry Gentry) | sub:5811788 | Seduced by Moonlight |
+| 9_8 | 16 | Merry Gentry and the Night Watch | sub:5811788 | Seduced by Moonlight |
 | 9_9 | 15 | Haunted pasts and childhood terrors | sub:4908656 | The House of Thunder |
 | 9_10 | 15 | Angel and supernatural tie-ins | sub:3979496 | Not Forgotten |
-| 10 | 230 | **Romance and Regency** | 3402689 | Sylvester, or the Wicked Uncle |
-| 11 | 219 | **Golden-age and juvenile science fiction** | 5517347 | Spin |
-| 12 | 217 | **Comic fantasy and sagas (Pratchett, Xanth)** | 7326453 | Pilgrim |
-| 13 | 215 | **Naval and pioneer historical fiction** | 1789915 | The Commodore |
+| 10 | 230 | **Romance and love stories** | 3402689 | Sylvester, or the Wicked Uncle |
+| 11 | 219 | **Asimov, Heinlein and science adventure** | 5517347 | Spin |
+| 12 | 217 | **Fantasy and SF series (Pratchett, Xanth, Ender)** | 7326453 | Pilgrim |
+| 13 | 215 | **Historical sagas (Hornblower, Shogun, McCullough)** | 1789915 | The Commodore |
 | 14 | 195 | **Star Wars and other space sagas** | 3091032 | Tempest |
 | 15 | 187 | **Assorted speculative fiction (incl. Doctor Who)** | 2869864 | The Eight Doctors |
 | 16 | 169 | **Comic novels (Wodehouse)** | 3934211 | Uncle Fred in the Springtime |
 | 17 | 166 | **Expeditions and treasure hunts (Verne, Cussler)** | 12692143 | An Antarctic Mystery |
-| 18 | 160 | **Classic and cosy whodunnits** | 72084 | Murder Must Advertise |
+| 18 | 160 | **Whodunnits and suspense (Christie, Sayers, Grafton)** | 72084 | Murder Must Advertise |
 | 19 | 135 | **Locked rooms and private eyes** | 26133046 | Pastime |
 | 20 | 134 | **Dystopias and utopias** | 23279 | The Three Stigmata of Palmer Eldritch |
-| 21 | 110 | **Spies (Bond, Bourne)** | 168425 | Goldfinger |
-| 22 | 96 | **Private eyes and TV mysteries** | 3698358 | Mr. Monk Goes to the Firehouse |
+| 21 | 110 | **Spies (Bond, Bourne, Smiley)** | 168425 | Goldfinger |
+| 22 | 96 | **Private eyes, puzzles and TV mysteries** | 3698358 | Mr. Monk Goes to the Firehouse |
 | 23 | 83 | **Autobiographical novels** | 839306 | Go Tell It on the Mountain |
 | 24 | 69 | **Urban fantasy and paranormal romance** | 15203231 | Proven Guilty |
 | 25 | 62 | **Novellas (Henry James, Dickens)** | 534425 | The Mist |
 | 26 | 59 | **Short stories** | 929833 | Young Goodman Brown |
 | 27 | 59 | **Satire (Powell, Palahniuk)** | 7410353 | Books Do Furnish a Room |
-| 28 | 58 | **Sword of Truth and dark high fantasy** | 1086476 | Stone of Tears |
+| 28 | 58 | **High fantasy series (Sword of Truth, Eragon)** | 1086476 | Stone of Tears |
 | 29 | 54 | **Animorphs** | 8586492 | The Solution |
 | 30 | 49 | **Hard science fiction and steampunk** | 6531307 | Across the Sea of Suns |
 | 31 | 48 | **Literary coming-of-age novels** | 26837361 | Beauty |
 | 32 | 48 | **Nero Wolfe** | 4382623 | The Silent Speaker |
-| 33 | 40 | **Vorkosigan and Pern** | 29402907 | Cetaganda |
+| 33 | 40 | **Vorkosigan, Pern and the Otori** | 29402907 | Cetaganda |
 | 34 | 38 | **Westerns** | 2165527 | Fire on the Mountain |
 | 35 | 38 | **Judge Dee and The Cat Who** | 8685560 | The Chinese Maze Murders |
 | 36 | 38 | **The Hardy Boys** | 2074210 | The Firebird Rocket |
-| 37 | 37 | **Falco and city detectives** | 21082701 | Alexandria |
-| 38 | 29 | **Alex Cross** | 6635608 | London Bridges |
+| 37 | 37 | **Falco, Lehane and city detectives** | 21082701 | Alexandria |
+| 38 | 29 | **Alex Cross and the Millennium trilogy** | 6635608 | London Bridges |
 | 39 | 29 | **Inspector Banks** | 11590225 | Aftermath |
 | 40 | 29 | **Conan** | 6807495 | Conan of the Isles |
 | 41 | 25 | **Honor Harrington and military science fiction** | 1378579 | Ashes of Victory |
