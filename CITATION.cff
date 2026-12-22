@@ -12,7 +12,7 @@ url: "https://kamesh2212.github.io/atlas-of-fiction/"
 # TODO (owner): after linking the repo on zenodo.org and publishing release data-v1, add: doi: "10.5281/zenodo...."
 # TODO (owner): set this to the day the release is published: date-released: "YYYY-MM-DD"
 version: "data-v1"
-license: CC-BY-SA-4.0
+license: CC-BY-SA-4.0     # the data; the code is MIT (LICENSE)
 keywords:
   - fiction
   - digital humanities

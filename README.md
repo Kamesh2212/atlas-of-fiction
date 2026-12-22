@@ -93,6 +93,7 @@ pipeline/      Python code that builds docs/data.json
   relayout.py  step 2: community-first 3D layout -> docs/data.json
   export.py    docs/data.json -> CSV files (dist/) or, with --api, docs/api/v1/
   export_place.py  the data file of the package
+  validate.py  tests the map against outside evidence (eval/VALIDATION.md)
   config.py    every tunable of step 1
   communities.py  sub-communities and community names
   cluster_names.json  your own community names (see below)
@@ -133,6 +134,18 @@ Keys are the community's most central book, so a name survives rebuilds while th
 6. Each community is laid out inside its own sphere, and the spheres are packed by a force layout; rendered with three.js.
 
 Only titles, authors, years, genre tags, community labels and similarity scores are published; plot summaries are not.
+
+## Does it work?
+Tested against outside evidence from Wikidata (series, sequels, shared characters) and a hand list of literary links:
+[`eval/VALIDATION.md`](eval/VALIDATION.md). In short: books of one series, sequels and books sharing characters sit far closer
+together than random books of the same genre, also across authors. Links across genres (influences, retellings) are found less
+well, and books that only share a subject are not grouped. About 1% of the source data has a wrong author.
+
+## Licence
+- **Code** (everything except the data below): [MIT](LICENSE).
+- **Data** (`docs/data.json`, `docs/api/`, the CSV export and the package's data file): CC BY-SA 4.0, because it derives from
+  Wikipedia through the CMU Book Summary Dataset. Credit the Atlas of Fiction and the CMU dataset, and share adaptations alike.
+- `eval/evidence_pairs.json` holds facts from Wikidata (CC0).
 
 ## Credits
 - Book metadata from the [CMU Book Summary Dataset](https://www.cs.cmu.edu/~dbamman/booksummaries.html) (Wikipedia-derived, CC BY-SA).

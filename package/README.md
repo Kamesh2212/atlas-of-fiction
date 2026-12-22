@@ -19,4 +19,4 @@ for wid, title, score in place("The Last Light", summary, genres=["science ficti
 - Set `ATLAS_OF_FICTION_DATA` to use a local copy of the data file.
 
 Test: 50 random books, each left out and placed from its own summary, got back 94% of their original 10 nearest books.
-Data: CC BY-SA 4.0, from the CMU Book Summary Dataset (Wikipedia).
+Code: MIT. Data: CC BY-SA 4.0, from the CMU Book Summary Dataset (Wikipedia).

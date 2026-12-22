@@ -1,0 +1,996 @@
+{
+ "sequel (same author)": {
+  "pairs": 2308,
+  "live map": {
+   "median_rank": 3.0,
+   "top10": 0.719,
+   "top100": 0.907,
+   "top10_ci": [
+    0.694,
+    0.745
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 5.0,
+   "top10": 0.638,
+   "top100": 0.853,
+   "top10_ci": [
+    0.611,
+    0.664
+   ],
+   "top10_minus_live_ci": [
+    -0.091,
+    -0.072
+   ]
+  },
+  "plot text only": {
+   "median_rank": 1.0,
+   "top10": 0.608,
+   "top100": 0.758,
+   "top10_ci": [
+    0.577,
+    0.64
+   ],
+   "top10_minus_live_ci": [
+    -0.133,
+    -0.089
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 23.0,
+   "top10": 0.424,
+   "top100": 0.649,
+   "top10_ci": [
+    0.395,
+    0.454
+   ],
+   "top10_minus_live_ci": [
+    -0.327,
+    -0.265
+   ]
+  },
+  "before T7": {
+   "median_rank": 4.0,
+   "top10": 0.667,
+   "top100": 0.87,
+   "top10_ci": [
+    0.639,
+    0.694
+   ],
+   "top10_minus_live_ci": [
+    -0.068,
+    -0.037
+   ]
+  },
+  "same community": 0.824,
+  "edge": 0.653,
+  "groups": 916,
+  "same community_ci": [
+   0.802,
+   0.845
+  ]
+ },
+ "literary influence or response, hand list (different authors)": {
+  "pairs": 13,
+  "live map": {
+   "median_rank": 66.0,
+   "top10": 0.192,
+   "top100": 0.615,
+   "top10_ci": [
+    0.0,
+    0.5
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 64.5,
+   "top10": 0.192,
+   "top100": 0.615,
+   "top10_ci": [
+    0.0,
+    0.464
+   ],
+   "top10_minus_live_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "plot text only": {
+   "median_rank": 103.0,
+   "top10": 0.308,
+   "top100": 0.5,
+   "top10_ci": [
+    0.091,
+    0.583
+   ],
+   "top10_minus_live_ci": [
+    -0.077,
+    0.409
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 230.5,
+   "top10": 0.115,
+   "top100": 0.423,
+   "top10_ci": [
+    0.0,
+    0.25
+   ],
+   "top10_minus_live_ci": [
+    -0.231,
+    0.0
+   ]
+  },
+  "before T7": {
+   "median_rank": 111.5,
+   "top10": 0.154,
+   "top100": 0.423,
+   "top10_ci": [
+    0.0,
+    0.385
+   ],
+   "top10_minus_live_ci": [
+    -0.231,
+    0.222
+   ]
+  },
+  "same community": 0.308,
+  "edge": 0.154,
+  "groups": 9,
+  "same community_ci": [
+   0.0,
+   0.615
+  ]
+ },
+ "same main subject (different authors)": {
+  "pairs": 3332,
+  "live map": {
+   "median_rank": 1992.0,
+   "top10": 0.011,
+   "top100": 0.084,
+   "top10_ci": [
+    0.01,
+    0.047
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 1991.5,
+   "top10": 0.012,
+   "top100": 0.085,
+   "top10_ci": [
+    0.011,
+    0.048
+   ],
+   "top10_minus_live_ci": [
+    0.0,
+    0.007
+   ]
+  },
+  "plot text only": {
+   "median_rank": 1801.5,
+   "top10": 0.017,
+   "top100": 0.085,
+   "top10_ci": [
+    0.015,
+    0.091
+   ],
+   "top10_minus_live_ci": [
+    0.0,
+    0.056
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 2383.0,
+   "top10": 0.016,
+   "top100": 0.067,
+   "top10_ci": [
+    0.011,
+    0.059
+   ],
+   "top10_minus_live_ci": [
+    -0.015,
+    0.022
+   ]
+  },
+  "before T7": {
+   "median_rank": 2149.0,
+   "top10": 0.017,
+   "top100": 0.086,
+   "top10_ci": [
+    0.016,
+    0.076
+   ],
+   "top10_minus_live_ci": [
+    -0.002,
+    0.038
+   ]
+  },
+  "same community": 0.093,
+  "edge": 0.005,
+  "groups": 30,
+  "same community_ci": [
+   0.091,
+   0.189
+  ]
+ },
+ "same main subject (same author)": {
+  "pairs": 52,
+  "live map": {
+   "median_rank": 8.0,
+   "top10": 0.558,
+   "top100": 0.837,
+   "top10_ci": [
+    0.35,
+    0.726
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 14.0,
+   "top10": 0.452,
+   "top100": 0.702,
+   "top10_ci": [
+    0.233,
+    0.636
+   ],
+   "top10_minus_live_ci": [
+    -0.198,
+    -0.035
+   ]
+  },
+  "plot text only": {
+   "median_rank": 63.0,
+   "top10": 0.385,
+   "top100": 0.548,
+   "top10_ci": [
+    0.146,
+    0.617
+   ],
+   "top10_minus_live_ci": [
+    -0.352,
+    -0.022
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 46.0,
+   "top10": 0.337,
+   "top100": 0.635,
+   "top10_ci": [
+    0.167,
+    0.489
+   ],
+   "top10_minus_live_ci": [
+    -0.377,
+    -0.077
+   ]
+  },
+  "before T7": {
+   "median_rank": 11.5,
+   "top10": 0.49,
+   "top100": 0.76,
+   "top10_ci": [
+    0.278,
+    0.691
+   ],
+   "top10_minus_live_ci": [
+    -0.255,
+    0.076
+   ]
+  },
+  "same community": 0.769,
+  "edge": 0.481,
+  "groups": 21,
+  "same community_ci": [
+   0.526,
+   0.946
+  ]
+ },
+ "adaptation or retelling (different authors)": {
+  "pairs": 5,
+  "live map": {
+   "median_rank": 86.5,
+   "top10": 0.2,
+   "top100": 0.5,
+   "top10_ci": [
+    0.0,
+    0.5
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 86.5,
+   "top10": 0.2,
+   "top100": 0.5,
+   "top10_ci": [
+    0.0,
+    0.5
+   ],
+   "top10_minus_live_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "plot text only": {
+   "median_rank": 1.0,
+   "top10": 0.6,
+   "top100": 0.6,
+   "top10_ci": [
+    0.143,
+    1.0
+   ],
+   "top10_minus_live_ci": [
+    0.071,
+    0.875
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 1927.0,
+   "top10": 0.0,
+   "top100": 0.1,
+   "top10_ci": [
+    0.0,
+    0.0
+   ],
+   "top10_minus_live_ci": [
+    -0.5,
+    0.0
+   ]
+  },
+  "before T7": {
+   "median_rank": 15.5,
+   "top10": 0.5,
+   "top100": 0.6,
+   "top10_ci": [
+    0.143,
+    1.0
+   ],
+   "top10_minus_live_ci": [
+    0.071,
+    0.5
+   ]
+  },
+  "same community": 0.4,
+  "edge": 0.0,
+  "groups": 4,
+  "same community_ci": [
+   0.0,
+   1.0
+  ]
+ },
+ "same series (same author)": {
+  "pairs": 7991,
+  "live map": {
+   "median_rank": 9.0,
+   "top10": 0.55,
+   "top100": 0.899,
+   "top10_ci": [
+    0.487,
+    0.63
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 12.0,
+   "top10": 0.475,
+   "top100": 0.835,
+   "top10_ci": [
+    0.411,
+    0.552
+   ],
+   "top10_minus_live_ci": [
+    -0.093,
+    -0.06
+   ]
+  },
+  "plot text only": {
+   "median_rank": 14.0,
+   "top10": 0.461,
+   "top100": 0.718,
+   "top10_ci": [
+    0.39,
+    0.549
+   ],
+   "top10_minus_live_ci": [
+    -0.116,
+    -0.065
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 40.0,
+   "top10": 0.347,
+   "top100": 0.63,
+   "top10_ci": [
+    0.285,
+    0.41
+   ],
+   "top10_minus_live_ci": [
+    -0.292,
+    -0.12
+   ]
+  },
+  "before T7": {
+   "median_rank": 10.0,
+   "top10": 0.509,
+   "top100": 0.847,
+   "top10_ci": [
+    0.445,
+    0.586
+   ],
+   "top10_minus_live_ci": [
+    -0.058,
+    -0.025
+   ]
+  },
+  "same community": 0.865,
+  "edge": 0.443,
+  "groups": 413,
+  "same community_ci": [
+   0.825,
+   0.905
+  ]
+ },
+ "shared character (different authors)": {
+  "pairs": 943,
+  "live map": {
+   "median_rank": 28.0,
+   "top10": 0.155,
+   "top100": 0.764,
+   "top10_ci": [
+    0.07,
+    0.321
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 27.0,
+   "top10": 0.177,
+   "top100": 0.764,
+   "top10_ci": [
+    0.071,
+    0.332
+   ],
+   "top10_minus_live_ci": [
+    0.0,
+    0.04
+   ]
+  },
+  "plot text only": {
+   "median_rank": 41.0,
+   "top10": 0.218,
+   "top100": 0.62,
+   "top10_ci": [
+    0.091,
+    0.328
+   ],
+   "top10_minus_live_ci": [
+    0.002,
+    0.118
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 40.0,
+   "top10": 0.172,
+   "top100": 0.701,
+   "top10_ci": [
+    0.063,
+    0.396
+   ],
+   "top10_minus_live_ci": [
+    -0.068,
+    0.093
+   ]
+  },
+  "before T7": {
+   "median_rank": 30.0,
+   "top10": 0.159,
+   "top100": 0.75,
+   "top10_ci": [
+    0.094,
+    0.322
+   ],
+   "top10_minus_live_ci": [
+    -0.016,
+    0.026
+   ]
+  },
+  "same community": 0.81,
+  "edge": 0.084,
+  "groups": 10,
+  "same community_ci": [
+   0.413,
+   0.994
+  ]
+ },
+ "adaptation or retelling (same author)": {
+  "pairs": 1,
+  "live map": {
+   "median_rank": 28.0,
+   "top10": 0.5,
+   "top100": 1.0,
+   "top10_ci": [
+    0.5,
+    0.5
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 71.5,
+   "top10": 0.5,
+   "top100": 0.5,
+   "top10_ci": [
+    0.5,
+    0.5
+   ],
+   "top10_minus_live_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "plot text only": {
+   "median_rank": 59.0,
+   "top10": 0.0,
+   "top100": 1.0,
+   "top10_ci": [
+    0.0,
+    0.0
+   ],
+   "top10_minus_live_ci": [
+    -0.5,
+    -0.5
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 595.5,
+   "top10": 0.0,
+   "top100": 0.0,
+   "top10_ci": [
+    0.0,
+    0.0
+   ],
+   "top10_minus_live_ci": [
+    -0.5,
+    -0.5
+   ]
+  },
+  "before T7": {
+   "median_rank": 1.5,
+   "top10": 1.0,
+   "top100": 1.0,
+   "top10_ci": [
+    1.0,
+    1.0
+   ],
+   "top10_minus_live_ci": [
+    0.5,
+    0.5
+   ]
+  },
+  "same community": 0.0,
+  "edge": 0.0,
+  "groups": 1,
+  "same community_ci": [
+   0.0,
+   0.0
+  ]
+ },
+ "shared character (same author)": {
+  "pairs": 458,
+  "live map": {
+   "median_rank": 9.0,
+   "top10": 0.545,
+   "top100": 0.961,
+   "top10_ci": [
+    0.438,
+    0.664
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 11.5,
+   "top10": 0.472,
+   "top100": 0.92,
+   "top10_ci": [
+    0.37,
+    0.574
+   ],
+   "top10_minus_live_ci": [
+    -0.126,
+    -0.03
+   ]
+  },
+  "plot text only": {
+   "median_rank": 11.0,
+   "top10": 0.489,
+   "top100": 0.799,
+   "top10_ci": [
+    0.308,
+    0.619
+   ],
+   "top10_minus_live_ci": [
+    -0.189,
+    0.048
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 12.0,
+   "top10": 0.468,
+   "top100": 0.75,
+   "top10_ci": [
+    0.299,
+    0.642
+   ],
+   "top10_minus_live_ci": [
+    -0.246,
+    0.106
+   ]
+  },
+  "before T7": {
+   "median_rank": 10.0,
+   "top10": 0.504,
+   "top100": 0.921,
+   "top10_ci": [
+    0.393,
+    0.618
+   ],
+   "top10_minus_live_ci": [
+    -0.081,
+    0.0
+   ]
+  },
+  "same community": 0.891,
+  "edge": 0.43,
+  "groups": 27,
+  "same community_ci": [
+   0.796,
+   0.988
+  ]
+ },
+ "sequel (different authors)": {
+  "pairs": 194,
+  "live map": {
+   "median_rank": 30.0,
+   "top10": 0.343,
+   "top100": 0.729,
+   "top10_ci": [
+    0.264,
+    0.435
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 29.5,
+   "top10": 0.343,
+   "top100": 0.729,
+   "top10_ci": [
+    0.264,
+    0.437
+   ],
+   "top10_minus_live_ci": [
+    -0.015,
+    0.012
+   ]
+  },
+  "plot text only": {
+   "median_rank": 38.5,
+   "top10": 0.397,
+   "top100": 0.608,
+   "top10_ci": [
+    0.304,
+    0.506
+   ],
+   "top10_minus_live_ci": [
+    0.002,
+    0.121
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 101.0,
+   "top10": 0.314,
+   "top100": 0.5,
+   "top10_ci": [
+    0.246,
+    0.376
+   ],
+   "top10_minus_live_ci": [
+    -0.135,
+    0.07
+   ]
+  },
+  "before T7": {
+   "median_rank": 28.0,
+   "top10": 0.338,
+   "top100": 0.722,
+   "top10_ci": [
+    0.263,
+    0.427
+   ],
+   "top10_minus_live_ci": [
+    -0.06,
+    0.049
+   ]
+  },
+  "same community": 0.778,
+  "edge": 0.273,
+  "groups": 97,
+  "same community_ci": [
+   0.71,
+   0.856
+  ]
+ },
+ "same series (different authors)": {
+  "pairs": 1385,
+  "live map": {
+   "median_rank": 92.0,
+   "top10": 0.188,
+   "top100": 0.514,
+   "top10_ci": [
+    0.114,
+    0.395
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 91.5,
+   "top10": 0.192,
+   "top100": 0.514,
+   "top10_ci": [
+    0.115,
+    0.384
+   ],
+   "top10_minus_live_ci": [
+    -0.001,
+    0.01
+   ]
+  },
+  "plot text only": {
+   "median_rank": 211.5,
+   "top10": 0.184,
+   "top100": 0.414,
+   "top10_ci": [
+    0.093,
+    0.408
+   ],
+   "top10_minus_live_ci": [
+    -0.032,
+    0.05
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 316.5,
+   "top10": 0.196,
+   "top100": 0.357,
+   "top10_ci": [
+    0.164,
+    0.264
+   ],
+   "top10_minus_live_ci": [
+    -0.162,
+    0.075
+   ]
+  },
+  "before T7": {
+   "median_rank": 71.5,
+   "top10": 0.197,
+   "top100": 0.542,
+   "top10_ci": [
+    0.119,
+    0.399
+   ],
+   "top10_minus_live_ci": [
+    -0.013,
+    0.03
+   ]
+  },
+  "same community": 0.768,
+  "edge": 0.136,
+  "groups": 39,
+  "same community_ci": [
+   0.539,
+   0.923
+  ]
+ },
+ "based on the same work (different authors)": {
+  "pairs": 628,
+  "live map": {
+   "median_rank": 99.5,
+   "top10": 0.101,
+   "top100": 0.502,
+   "top10_ci": [
+    0.09,
+    0.441
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 99.5,
+   "top10": 0.105,
+   "top100": 0.502,
+   "top10_ci": [
+    0.094,
+    0.5
+   ],
+   "top10_minus_live_ci": [
+    0.0,
+    0.059
+   ]
+  },
+  "plot text only": {
+   "median_rank": 150.5,
+   "top10": 0.117,
+   "top100": 0.428,
+   "top10_ci": [
+    0.113,
+    0.462
+   ],
+   "top10_minus_live_ci": [
+    -0.053,
+    0.091
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 471.0,
+   "top10": 0.203,
+   "top100": 0.417,
+   "top10_ci": [
+    0.164,
+    0.591
+   ],
+   "top10_minus_live_ci": [
+    -0.077,
+    0.215
+   ]
+  },
+  "before T7": {
+   "median_rank": 70.0,
+   "top10": 0.112,
+   "top100": 0.593,
+   "top10_ci": [
+    0.107,
+    0.382
+   ],
+   "top10_minus_live_ci": [
+    -0.132,
+    0.02
+   ]
+  },
+  "same community": 0.529,
+  "edge": 0.051,
+  "groups": 7,
+  "same community_ci": [
+   0.471,
+   0.727
+  ]
+ },
+ "based on the same work (same author)": {
+  "pairs": 13,
+  "live map": {
+   "median_rank": 50.5,
+   "top10": 0.269,
+   "top100": 0.615,
+   "top10_ci": [
+    0.0,
+    0.429
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 97.5,
+   "top10": 0.269,
+   "top100": 0.538,
+   "top10_ci": [
+    0.0,
+    0.429
+   ],
+   "top10_minus_live_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "plot text only": {
+   "median_rank": 101.0,
+   "top10": 0.154,
+   "top100": 0.462,
+   "top10_ci": [
+    0.0,
+    0.429
+   ],
+   "top10_minus_live_ci": [
+    -0.18,
+    0.0
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 664.5,
+   "top10": 0.269,
+   "top100": 0.346,
+   "top10_ci": [
+    0.071,
+    0.5
+   ],
+   "top10_minus_live_ci": [
+    -0.143,
+    0.357
+   ]
+  },
+  "before T7": {
+   "median_rank": 111.0,
+   "top10": 0.115,
+   "top100": 0.423,
+   "top10_ci": [
+    0.0,
+    0.5
+   ],
+   "top10_minus_live_ci": [
+    -0.38,
+    0.429
+   ]
+  },
+  "same community": 0.462,
+  "edge": 0.308,
+  "groups": 7,
+  "same community_ci": [
+   0.231,
+   0.714
+  ]
+ },
+ "random pairs sharing a genre tag": {
+  "pairs": 5000,
+  "live map": {
+   "median_rank": 1115.0,
+   "top10": 0.006,
+   "top100": 0.063,
+   "top10_ci": [
+    0.004,
+    0.008
+   ]
+  },
+  "live map, no author bonus": {
+   "median_rank": 1114.5,
+   "top10": 0.006,
+   "top100": 0.063,
+   "top10_ci": [
+    0.004,
+    0.008
+   ],
+   "top10_minus_live_ci": [
+    -0.001,
+    0.001
+   ]
+  },
+  "plot text only": {
+   "median_rank": 2701.0,
+   "top10": 0.004,
+   "top100": 0.03,
+   "top10_ci": [
+    0.003,
+    0.006
+   ],
+   "top10_minus_live_ci": [
+    -0.004,
+    -0.0
+   ]
+  },
+  "genre, motif, era only": {
+   "median_rank": 896.0,
+   "top10": 0.028,
+   "top100": 0.102,
+   "top10_ci": [
+    0.024,
+    0.031
+   ],
+   "top10_minus_live_ci": [
+    0.018,
+    0.025
+   ]
+  },
+  "before T7": {
+   "median_rank": 1452.0,
+   "top10": 0.004,
+   "top100": 0.052,
+   "top10_ci": [
+    0.003,
+    0.006
+   ],
+   "top10_minus_live_ci": [
+    -0.004,
+    0.0
+   ]
+  },
+  "same community": 0.203,
+  "edge": 0.003,
+  "groups": 5000,
+  "same community_ci": [
+   0.192,
+   0.214
+  ]
+ }
+}

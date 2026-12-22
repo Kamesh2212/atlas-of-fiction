@@ -179,6 +179,10 @@ What else to know about the choice:
 - **The map moves a lot:** 30% of each book's 10 nearest neighbours are kept, and 169 books sit outside the main connected part (79 before),
   so Find link finds no chain slightly more often.
 
+## Outside evidence
+
+How well the map links books that Wikidata or literary history say are related is in [`VALIDATION.md`](VALIDATION.md).
+
 ## Consensus, sub-communities and names (T9)
 
 The table at the top now has consensus clustering on (50 runs) in every row except `no_consensus`, which is the T7 map, and `pre_t7`.
